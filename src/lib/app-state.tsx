@@ -1,0 +1,242 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { districts, getDistrict, type District, type RiskLevel } from "@/data/karnataka";
+import {
+  initialNotifications,
+  initialReports,
+  type AppNotification,
+  type CommunityReport,
+  type ReportType,
+} from "@/data/flood-service";
+import { translate, type Lang } from "@/lib/i18n";
+
+type Theme = "light" | "dark";
+
+interface AppState {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+  theme: Theme;
+  toggleTheme: () => void;
+  setTheme: (t: Theme) => void;
+
+  districtId: string;
+  district: District;
+  taluk: string;
+  area: string;
+  setLocation: (input: { districtId: string; taluk?: string; area?: string }) => void;
+  locationLabel: string;
+  onboarded: boolean;
+  completeOnboarding: () => void;
+
+  alertsEnabled: boolean;
+  setAlertsEnabled: (v: boolean) => void;
+  minAlertLevel: RiskLevel;
+  setMinAlertLevel: (l: RiskLevel) => void;
+
+  notifications: AppNotification[];
+  unreadCount: number;
+  markRead: (id: string) => void;
+  markAllRead: () => void;
+  pushSimulatedWarning: () => void;
+
+  reports: CommunityReport[];
+  addReport: (input: { type: ReportType; area: string; description: string; districtId: string }) => void;
+  confirmReport: (id: string) => void;
+}
+
+const AppContext = createContext<AppState | null>(null);
+const STORE_KEY = "kfw-prefs-v1";
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>("en");
+  const [theme, setTheme] = useState<Theme>("light");
+  const [districtId, setDistrictId] = useState<string>("hosur");
+  const [taluk, setTaluk] = useState<string>("Hosur Town");
+  const [area, setArea] = useState<string>("Hosur");
+  const [onboarded, setOnboarded] = useState(false);
+  const [alertsEnabled, setAlertsEnabled] = useState(true);
+  const [minAlertLevel, setMinAlertLevel] = useState<RiskLevel>("MODERATE");
+  const [notifications, setNotifications] = useState<AppNotification[]>(initialNotifications);
+  const [reports, setReports] = useState<CommunityReport[]>(initialReports);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Restore session preferences after hydration (avoids SSR mismatch).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw) as Partial<{
+          lang: Lang;
+          theme: Theme;
+          districtId: string;
+          taluk: string;
+          area: string;
+          onboarded: boolean;
+          alertsEnabled: boolean;
+          minAlertLevel: RiskLevel;
+        }>;
+        if (p.lang) setLang(p.lang);
+        if (p.theme) setTheme(p.theme);
+        if (p.districtId && getDistrict(p.districtId)) setDistrictId(p.districtId);
+        if (p.taluk) setTaluk(p.taluk);
+        if (p.area) setArea(p.area);
+        if (typeof p.onboarded === "boolean") setOnboarded(p.onboarded);
+        if (typeof p.alertsEnabled === "boolean") setAlertsEnabled(p.alertsEnabled);
+        if (p.minAlertLevel) setMinAlertLevel(p.minAlertLevel);
+      }
+    } catch {
+      /* ignore */
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(
+      STORE_KEY,
+      JSON.stringify({ lang, theme, districtId, taluk, area, onboarded, alertsEnabled, minAlertLevel }),
+    );
+  }, [hydrated, lang, theme, districtId, taluk, area, onboarded, alertsEnabled, minAlertLevel]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", theme === "dark");
+    root.lang = lang;
+  }, [theme, lang]);
+
+  const t = useCallback(
+    (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars),
+    [lang],
+  );
+
+  const district = getDistrict(districtId) ?? districts[0]!;
+
+  const setLocation = useCallback(
+    ({ districtId: id, taluk: tk, area: ar }: { districtId: string; taluk?: string; area?: string }) => {
+      const d = getDistrict(id);
+      if (!d) return;
+      setDistrictId(id);
+      setTaluk(tk ?? d.taluks[0] ?? d.name);
+      setArea(ar ?? tk ?? d.taluks[0] ?? d.name);
+    },
+    [],
+  );
+
+  const markRead = useCallback((id: string) => {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  }, []);
+  const markAllRead = useCallback(() => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  }, []);
+
+  const pushSimulatedWarning = useCallback(() => {
+    const d = getDistrict(districtId) ?? districts[0]!;
+    const critical = d.risk === "CRITICAL" || d.risk === "HIGH";
+    const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    setNotifications((prev) => [
+      {
+        id: `n-${Date.now()}`,
+        kind: critical ? "critical" : "warning",
+        titleKey: critical ? "notif.criticalTitle" : "notif.risingTitle",
+        bodyKey: critical ? "notif.criticalBody" : "notif.risingBody",
+        areaEn: `${area}, ${d.name}`,
+        areaKn: `${area}, ${d.nameKn}`,
+        time: stamp,
+        probability: d.probability,
+        read: false,
+      },
+      ...prev,
+    ]);
+  }, [districtId, area]);
+
+  const addReport = useCallback(
+    ({
+      type,
+      area: reportArea,
+      description,
+      districtId: rDistrict,
+    }: { type: ReportType; area: string; description: string; districtId: string }) => {
+      const d = getDistrict(rDistrict) ?? districts[0]!;
+      setReports((prev) => [
+        {
+          id: `r-${Date.now()}`,
+          type,
+          areaEn: `${reportArea}, ${d.name}`,
+          areaKn: `${reportArea}, ${d.nameKn}`,
+          districtId: rDistrict,
+          descriptionEn: description,
+          descriptionKn: description,
+          minutesAgo: 0,
+          confirmations: 0,
+          confirmedByMe: false,
+          verified: false,
+        },
+        ...prev,
+      ]);
+    },
+    [],
+  );
+
+  const confirmReport = useCallback((id: string) => {
+    setReports((prev) =>
+      prev.map((r) =>
+        r.id === id && !r.confirmedByMe
+          ? { ...r, confirmations: r.confirmations + 1, confirmedByMe: true }
+          : r,
+      ),
+    );
+  }, []);
+
+  const value = useMemo<AppState>(
+    () => ({
+      lang,
+      setLang,
+      t,
+      theme,
+      setTheme,
+      toggleTheme: () => setTheme((v) => (v === "dark" ? "light" : "dark")),
+      districtId,
+      district,
+      taluk,
+      area,
+      setLocation,
+      locationLabel: `${area}, ${lang === "kn" ? district.nameKn : district.name}`,
+      onboarded,
+      completeOnboarding: () => setOnboarded(true),
+      alertsEnabled,
+      setAlertsEnabled,
+      minAlertLevel,
+      setMinAlertLevel,
+      notifications,
+      unreadCount: notifications.filter((n) => !n.read).length,
+      markRead,
+      markAllRead,
+      pushSimulatedWarning,
+      reports,
+      addReport,
+      confirmReport,
+    }),
+    [
+      lang, t, theme, districtId, district, taluk, area, setLocation, onboarded,
+      alertsEnabled, minAlertLevel, notifications, markRead, markAllRead,
+      pushSimulatedWarning, reports, addReport, confirmReport,
+    ],
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be used inside AppProvider");
+  return ctx;
+}
