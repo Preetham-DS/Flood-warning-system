@@ -42,7 +42,7 @@ export function buildPrediction(d: District): Prediction {
     hour,
     probability: Math.max(
       4,
-      Math.min(99, Math.round(d.probability + dir * curve[i] - (dir === 0 ? i : 0))),
+      Math.min(99, Math.round(d.probability + dir * curve[i]! - (dir === 0 ? i : 0))),
     ),
   }));
   return {
@@ -68,7 +68,7 @@ export function buildPrediction(d: District): Prediction {
 }
 
 export const fetchPrediction = (districtId: string) => {
-  const d = getDistrict(districtId) ?? districts[0];
+  const d = getDistrict(districtId) ?? districts[0]!;
   return delay(buildPrediction(d));
 };
 
