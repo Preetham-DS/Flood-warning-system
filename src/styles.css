@@ -4,6 +4,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --font-sans:
+    "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bitter", Georgia, serif;
+  --font-kn: "Noto Sans Kannada", "Public Sans", sans-serif;
+}
+
+
 /*
  * Design system definition.
  *
