@@ -10,7 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AlertsRouteImport } from './routes/alerts'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as EmergencyRouteImport } from './routes/emergency'
+import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as MyAreaRouteImport } from './routes/my-area'
 import { Route as PredictionsRouteImport } from './routes/predictions'
 import { Route as RiskMapRouteImport } from './routes/risk-map'
@@ -20,9 +24,29 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AlertsRoute = AlertsRouteImport.update({
   id: '/alerts',
   path: '/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmergencyRoute = EmergencyRouteImport.update({
+  id: '/emergency',
+  path: '/emergency',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InsightsRoute = InsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyAreaRoute = MyAreaRouteImport.update({
@@ -43,14 +67,22 @@ const RiskMapRoute = RiskMapRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/alerts': typeof AlertsRoute
+  '/community': typeof CommunityRoute
+  '/emergency': typeof EmergencyRoute
+  '/insights': typeof InsightsRoute
   '/my-area': typeof MyAreaRoute
   '/predictions': typeof PredictionsRoute
   '/risk-map': typeof RiskMapRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/alerts': typeof AlertsRoute
+  '/community': typeof CommunityRoute
+  '/emergency': typeof EmergencyRoute
+  '/insights': typeof InsightsRoute
   '/my-area': typeof MyAreaRoute
   '/predictions': typeof PredictionsRoute
   '/risk-map': typeof RiskMapRoute
@@ -58,22 +90,58 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/alerts': typeof AlertsRoute
+  '/community': typeof CommunityRoute
+  '/emergency': typeof EmergencyRoute
+  '/insights': typeof InsightsRoute
   '/my-area': typeof MyAreaRoute
   '/predictions': typeof PredictionsRoute
   '/risk-map': typeof RiskMapRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/alerts' | '/my-area' | '/predictions' | '/risk-map'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/alerts'
+    | '/community'
+    | '/emergency'
+    | '/insights'
+    | '/my-area'
+    | '/predictions'
+    | '/risk-map'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/alerts' | '/my-area' | '/predictions' | '/risk-map'
-  id: '__root__' | '/' | '/alerts' | '/my-area' | '/predictions' | '/risk-map'
+  to:
+    | '/'
+    | '/about'
+    | '/alerts'
+    | '/community'
+    | '/emergency'
+    | '/insights'
+    | '/my-area'
+    | '/predictions'
+    | '/risk-map'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/alerts'
+    | '/community'
+    | '/emergency'
+    | '/insights'
+    | '/my-area'
+    | '/predictions'
+    | '/risk-map'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AlertsRoute: typeof AlertsRoute
+  CommunityRoute: typeof CommunityRoute
+  EmergencyRoute: typeof EmergencyRoute
+  InsightsRoute: typeof InsightsRoute
   MyAreaRoute: typeof MyAreaRoute
   PredictionsRoute: typeof PredictionsRoute
   RiskMapRoute: typeof RiskMapRoute
@@ -88,11 +156,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/alerts': {
       id: '/alerts'
       path: '/alerts'
       fullPath: '/alerts'
       preLoaderRoute: typeof AlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/emergency': {
+      id: '/emergency'
+      path: '/emergency'
+      fullPath: '/emergency'
+      preLoaderRoute: typeof EmergencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/insights': {
+      id: '/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof InsightsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-area': {
@@ -121,7 +217,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AlertsRoute: AlertsRoute,
+  CommunityRoute: CommunityRoute,
+  EmergencyRoute: EmergencyRoute,
+  InsightsRoute: InsightsRoute,
   MyAreaRoute: MyAreaRoute,
   PredictionsRoute: PredictionsRoute,
   RiskMapRoute: RiskMapRoute,
