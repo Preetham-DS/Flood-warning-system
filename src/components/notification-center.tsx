@@ -26,6 +26,7 @@ export function NotificationItem({
 }) {
   const { t, lang } = useApp();
   const style = kindStyle[n.kind];
+  const Icon = style.icon;
   return (
     <li
       className={cn(
@@ -34,7 +35,8 @@ export function NotificationItem({
       )}
     >
       <div className="flex items-start gap-3">
-        <style.icon className={cn("mt-0.5 size-5 shrink-0", style.className)} aria-hidden="true" />
+        <Icon className={cn("mt-0.5 size-5 shrink-0", style.className)} aria-hidden="true" />
+
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
