@@ -66,7 +66,7 @@ export function RiskBadge({
         className,
       )}
     >
-      <span aria-hidden="true">{s.emoji}</span>
+      <span className={cn("size-2.5 shrink-0 rounded-full", s.dot)} aria-hidden="true" />
       {t(short ? `risk.short.${level}` : `risk.${level}`)}
     </span>
   );
