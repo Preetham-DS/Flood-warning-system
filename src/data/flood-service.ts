@@ -117,20 +117,6 @@ export const alerts: FloodAlert[] = [
     probability: 91,
   },
   {
-    id: "al-2",
-    severity: "WARNING",
-    risk: "HIGH",
-    districtId: "hosur",
-    areaEn: "Hosur border area",
-    areaKn: "ಹೊಸೂರು ಗಡಿ ಪ್ರದೇಶ",
-    issuedAt: "10:15 AM",
-    reasonKey: "reason.risingWater",
-    timeframeEn: "2–4 hours",
-    timeframeKn: "2–4 ಗಂಟೆ",
-    status: "active",
-    probability: 82,
-  },
-  {
     id: "al-3",
     severity: "WARNING",
     risk: "HIGH",
@@ -365,7 +351,6 @@ export interface SafeLocation {
 export const safeLocations: SafeLocation[] = [
   { id: "s-1", nameEn: "Taluk Relief Centre", nameKn: "ತಾಲೂಕು ಪರಿಹಾರ ಕೇಂದ್ರ", typeKey: "reliefCentre", distanceKm: 1.2, capacity: 400, districtId: "udupi" },
   { id: "s-2", nameEn: "Government High School", nameKn: "ಸರ್ಕಾರಿ ಪ್ರೌಢಶಾಲೆ", typeKey: "school", distanceKm: 2.0, capacity: 250, districtId: "udupi" },
-  { id: "s-3", nameEn: "Gram Panchayat Community Hall", nameKn: "ಗ್ರಾಮ ಪಂಚಾಯತ್ ಸಮುದಾಯ ಭವನ", typeKey: "communityCentre", distanceKm: 3.4, capacity: 180, districtId: "hosur" },
   { id: "s-4", nameEn: "Municipal Cyclone Shelter", nameKn: "ಪೌರ ಚಂಡಮಾರುತ ಆಶ್ರಯ", typeKey: "shelter", distanceKm: 4.6, capacity: 600, districtId: "dakshina-kannada" },
 ];
 

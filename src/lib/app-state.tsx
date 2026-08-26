@@ -62,9 +62,9 @@ const STORE_KEY = "kfw-prefs-v1";
 export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>("en");
   const [theme, setTheme] = useState<Theme>("light");
-  const [districtId, setDistrictId] = useState<string>("hosur");
-  const [taluk, setTaluk] = useState<string>("Hosur Town");
-  const [area, setArea] = useState<string>("Hosur");
+  const [districtId, setDistrictId] = useState<string>("shivamogga");
+  const [taluk, setTaluk] = useState<string>("Shivamogga");
+  const [area, setArea] = useState<string>("Shivamogga");
   const [onboarded, setOnboarded] = useState(false);
   const [alertsEnabled, setAlertsEnabled] = useState(true);
   const [minAlertLevel, setMinAlertLevel] = useState<RiskLevel>("MODERATE");
