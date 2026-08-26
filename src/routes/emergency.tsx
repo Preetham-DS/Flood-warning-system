@@ -110,16 +110,20 @@ function EmergencyPage() {
             <CardContent className="space-y-4">
               <p className="font-semibold">{t("em.route")}</p>
               <ol className="space-y-3">
-                {[1, 2, 3].map((step, i) => (
-                  <li key={step} className="flex gap-3 rounded-lg border border-border bg-panel p-3">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                      {step}
-                    </span>
-                    <p className="text-sm leading-relaxed" lang={lang}>
-                      {t("em.routeBody").split(/[.।]\s*/).filter(Boolean)[i] ?? t("em.routeBody")}
-                    </p>
-                  </li>
-                ))}
+                {t("em.routeBody")
+                  .split(/[.।]\s+/)
+                  .map((part) => part.trim())
+                  .filter(Boolean)
+                  .map((part, i) => (
+                    <li key={i} className="flex gap-3 rounded-lg border border-border bg-panel p-3">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                        {i + 1}
+                      </span>
+                      <p className="text-sm leading-relaxed" lang={lang}>
+                        {part}
+                      </p>
+                    </li>
+                  ))}
               </ol>
               <SpeakButton text={t("em.routeBody")} />
             </CardContent>

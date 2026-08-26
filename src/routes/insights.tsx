@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BarChart3, TrendingUp } from "lucide-react";
 import {
   Area,
-  AreaChart,
+  ComposedChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -149,7 +149,7 @@ function InsightsPage() {
           <CardContent>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={seasonalPattern} margin={{ left: -18, right: 8, top: 8 }}>
+                <ComposedChart data={seasonalPattern} margin={{ left: -18, right: 8, top: 8 }}>
                   <defs>
                     <linearGradient id="seasonFill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.4} />
@@ -176,7 +176,7 @@ function InsightsPage() {
                     stroke="var(--risk-critical)"
                     strokeWidth={2.5}
                   />
-                </AreaChart>
+                </ComposedChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
