@@ -74,7 +74,7 @@ function HomePage() {
               <MapPin className="size-4 text-primary" aria-hidden="true" />
               {t("home.yourLocation")}
             </p>
-            <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">📍 {locationLabel}</h1>
+            <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{locationLabel}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <DemoTag />

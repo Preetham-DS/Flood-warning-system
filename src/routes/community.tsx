@@ -185,7 +185,7 @@ function CommunityPage() {
                   </div>
                   <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
                     <MapPin className="size-4 text-primary" aria-hidden="true" />
-                    📍 {lang === "kn" ? r.areaKn : r.areaEn}
+                    {lang === "kn" ? r.areaKn : r.areaEn}
                     <span aria-hidden="true">·</span>
                     {r.minutesAgo === 0
                       ? t("com.justNow")
