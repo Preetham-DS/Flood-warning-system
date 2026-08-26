@@ -34,9 +34,8 @@ export function NotificationItem({
       )}
     >
       <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="mt-0.5 text-base">
-          {style.emoji}
-        </span>
+        <style.icon className={cn("mt-0.5 size-5 shrink-0", style.className)} aria-hidden="true" />
+
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className={cn("font-semibold leading-snug", style.className)}>{t(n.titleKey)}</p>
