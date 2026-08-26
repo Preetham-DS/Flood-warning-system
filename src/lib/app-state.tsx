@@ -53,7 +53,10 @@ interface AppState {
   confirmReport: (id: string) => void;
 }
 
-const AppContext = createContext<AppState | null>(null);
+// Kept on globalThis so duplicated module instances (from different chunks)
+// still share one context and never break useApp().
+const g = globalThis as unknown as { __kfwAppContext?: ReturnType<typeof createContext<AppState | null>> };
+const AppContext = (g.__kfwAppContext ??= createContext<AppState | null>(null));
 const STORE_KEY = "kfw-prefs-v1";
 
 export function AppProvider({ children }: { children: ReactNode }) {
