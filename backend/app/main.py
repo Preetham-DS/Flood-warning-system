@@ -1,0 +1,48 @@
+from fastapi import FastAPI, HTTPException
+
+from app.contracts import PredictionRequest, PredictionResponse
+from app.demo_pipeline import predict_demo
+from app.fixture_store import FIXTURE_ERROR_DETAIL, FixtureDataError, load_fixture_case
+
+app = FastAPI(title="Flood Warning Backend", version="0.1.0")
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.post("/predictions", response_model=PredictionResponse)
+def create_prediction(request: PredictionRequest) -> PredictionResponse:
+    try:
+        fixture_input = load_fixture_case(request.case_id)
+    except FixtureDataError as error:
+        raise HTTPException(status_code=503, detail=FIXTURE_ERROR_DETAIL) from error
+
+    if fixture_input is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Unknown synthetic fixture case_id: {request.case_id}",
+        )
+
+    try:
+        result = predict_demo(fixture_input)
+    except ValueError as error:
+        # A fixture that fails pipeline validation is a server-side fixture problem,
+        # not a client-supplied prediction error.
+        raise HTTPException(status_code=503, detail=FIXTURE_ERROR_DETAIL) from error
+
+    return PredictionResponse(
+        place=result.place,
+        observed_at=result.observed_at,
+        risk_category=result.risk_category,
+        data_status="synthetic_demo",
+        rule_set=result.rule_set,
+        guidance={
+            "status": "source_required",
+            "message": (
+                "Consult official local authorities for current emergency and safe-area "
+                "guidance. This demo has no verified locations or emergency contacts."
+            ),
+        },
+    )
