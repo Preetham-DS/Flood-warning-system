@@ -5,14 +5,6 @@ A frontend prototype for flood-risk communication and community response focused
 The full project and product brief—including its requirements, design direction, and prototype scope—is in [docs/project-brief.md](docs/project-brief.md).
 
 **Demonstration data:** Prediction probabilities, risk levels, rainfall, water levels, and other environmental readings currently shown in the app are fictional demonstration values, not live measurements or operational flood warnings.
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/c7814a96-208e-4d3b-abb4-4b843ab5506b).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
 ## Development
 
 ### Quickstart
@@ -40,11 +32,11 @@ npm run dev
 
 ### npm release-age safeguard
 
-The project delays installing newly published package versions for one day, with exclusions for the Lovable packages listed in `.npmrc`. The full safeguard, including those exclusions, requires npm 11.17.0 or newer. Do not rely on earlier npm versions to enforce the full policy.
+The project delays installing newly published package versions for one day. This safeguard requires npm 11.10.0 or newer; do not rely on earlier npm versions to enforce it.
 
 ### Runtime and deployment
 
-The app uses TanStack Start with Vite, configured through `@lovable.dev/vite-tanstack-config`. The Vite configuration delegates the server build to Nitro and documents Cloudflare as the preset's default build target; `src/server.ts` wraps the TanStack Start server entry. The repository does not identify a confirmed deployment environment or live deployment, so the actual deployment target is unknown.
+The app uses TanStack Start with a project-owned Vite configuration. It enables React, Tailwind CSS, TypeScript path aliases, and Nitro for builds, using the Cloudflare module preset as the current default. `src/server.ts` wraps the TanStack Start server entry. The repository does not identify a confirmed deployment environment or live deployment, so the actual deployment target is unknown.
 
 ### Backend scaffold
 
