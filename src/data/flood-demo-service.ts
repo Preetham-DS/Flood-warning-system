@@ -2,7 +2,7 @@
  * Mock service layer. Every function here mimics an async API call so it can be
  * swapped for real fetch / server-function calls later without touching the UI.
  */
-import { districts, getDistrict, type District, type RiskLevel } from "./karnataka";
+import { getDistrict, type District, type RiskLevel } from "./karnataka-demo-data";
 
 const delay = <T>(value: T, ms = 220) =>
   new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
@@ -62,14 +62,14 @@ export function buildPrediction(d: District): Prediction {
       { key: "waterLevel", influence: Math.min(92, d.conditions.waterLevelM * 17) },
       { key: "soilMoisture", influence: d.conditions.soilMoisturePct },
       { key: "historicalPattern", influence: 35 + (d.probability % 25) },
-      { key: "terrain", influence: 28 + (d.conditions.waterLevelM * 6) },
+      { key: "terrain", influence: 28 + d.conditions.waterLevelM * 6 },
     ].map((f) => ({ ...f, influence: Math.round(f.influence) })),
   };
 }
 
 export const fetchPrediction = (districtId: string) => {
-  const d = getDistrict(districtId) ?? districts[0]!;
-  return delay(buildPrediction(d));
+  const d = getDistrict(districtId);
+  return delay(d ? buildPrediction(d) : null);
 };
 
 /** 6-hour timeline used by "My Area". */
@@ -77,7 +77,11 @@ export function buildTimeline(d: District) {
   const dir = d.trend === "increasing" ? 1 : d.trend === "decreasing" ? -1 : 0;
   return [0, 2, 4, 6].map((h, i) => {
     const p = Math.max(5, Math.min(98, d.probability + dir * i * 6));
-    return { label: h === 0 ? "Now" : `+${h}h`, probability: Math.round(p), risk: riskFromProbability(p) };
+    return {
+      label: h === 0 ? "Now" : `+${h}h`,
+      probability: Math.round(p),
+      risk: riskFromProbability(p),
+    };
   });
 }
 
@@ -260,8 +264,10 @@ export const initialReports: CommunityReport[] = [
     areaEn: "Electronic City, Bengaluru Urban",
     areaKn: "ಎಲೆಕ್ಟ್ರಾನಿಕ್ ಸಿಟಿ, ಬೆಂಗಳೂರು ನಗರ",
     districtId: "bengaluru-urban",
-    descriptionEn: "Waterlogging knee-deep near the service road underpass. Two-wheelers unable to pass.",
-    descriptionKn: "ಸೇವಾ ರಸ್ತೆಯ ಕೆಳಸೇತುವೆ ಬಳಿ ಮೊಣಕಾಲಿನವರೆಗೆ ನೀರು ನಿಂತಿದೆ. ದ್ವಿಚಕ್ರ ವಾಹನಗಳು ಹೋಗಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+    descriptionEn:
+      "Waterlogging knee-deep near the service road underpass. Two-wheelers unable to pass.",
+    descriptionKn:
+      "ಸೇವಾ ರಸ್ತೆಯ ಕೆಳಸೇತುವೆ ಬಳಿ ಮೊಣಕಾಲಿನವರೆಗೆ ನೀರು ನಿಂತಿದೆ. ದ್ವಿಚಕ್ರ ವಾಹನಗಳು ಹೋಗಲು ಸಾಧ್ಯವಿಲ್ಲ.",
     minutesAgo: 12,
     confirmations: 7,
     confirmedByMe: false,
@@ -273,7 +279,8 @@ export const initialReports: CommunityReport[] = [
     areaEn: "Kundapura, Udupi",
     areaKn: "ಕುಂದಾಪುರ, ಉಡುಪಿ",
     districtId: "udupi",
-    descriptionEn: "River water has crossed the bund near the fishing jetty and is entering the lane.",
+    descriptionEn:
+      "River water has crossed the bund near the fishing jetty and is entering the lane.",
     descriptionKn: "ಮೀನುಗಾರಿಕಾ ಜಟ್ಟಿ ಬಳಿ ನದಿ ನೀರು ಒಡ್ಡು ದಾಟಿ ಗಲ್ಲಿಗೆ ನುಗ್ಗುತ್ತಿದೆ.",
     minutesAgo: 26,
     confirmations: 14,
@@ -286,7 +293,8 @@ export const initialReports: CommunityReport[] = [
     areaEn: "Bhadravathi, Shivamogga",
     areaKn: "ಭದ್ರಾವತಿ, ಶಿವಮೊಗ್ಗ",
     districtId: "shivamogga",
-    descriptionEn: "Storm-water drain blocked with debris; water backing up into the market street.",
+    descriptionEn:
+      "Storm-water drain blocked with debris; water backing up into the market street.",
     descriptionKn: "ಮಳೆನೀರು ಚರಂಡಿ ಕಸದಿಂದ ಕಟ್ಟಿಕೊಂಡಿದೆ; ನೀರು ಮಾರುಕಟ್ಟೆ ರಸ್ತೆಗೆ ಹಿಂತಿರುಗುತ್ತಿದೆ.",
     minutesAgo: 48,
     confirmations: 5,
@@ -312,8 +320,10 @@ export const initialReports: CommunityReport[] = [
     areaEn: "Manvi, Raichur",
     areaKn: "ಮಾನ್ವಿ, ರಾಯಚೂರು",
     districtId: "raichur",
-    descriptionEn: "Four families on low-lying farmland need help moving livestock to higher ground.",
-    descriptionKn: "ತಗ್ಗು ಪ್ರದೇಶದ ನಾಲ್ಕು ಕುಟುಂಬಗಳಿಗೆ ಜಾನುವಾರುಗಳನ್ನು ಎತ್ತರದ ಸ್ಥಳಕ್ಕೆ ಸ್ಥಳಾಂತರಿಸಲು ಸಹಾಯ ಬೇಕು.",
+    descriptionEn:
+      "Four families on low-lying farmland need help moving livestock to higher ground.",
+    descriptionKn:
+      "ತಗ್ಗು ಪ್ರದೇಶದ ನಾಲ್ಕು ಕುಟುಂಬಗಳಿಗೆ ಜಾನುವಾರುಗಳನ್ನು ಎತ್ತರದ ಸ್ಥಳಕ್ಕೆ ಸ್ಥಳಾಂತರಿಸಲು ಸಹಾಯ ಬೇಕು.",
     minutesAgo: 140,
     confirmations: 21,
     confirmedByMe: false,
@@ -332,7 +342,12 @@ export interface EmergencyContact {
 
 export const emergencyContacts: EmergencyContact[] = [
   { id: "c-1", labelKey: "em.stateControlRoom", number: "1XX-XXX-0100", noteKey: "em.demoNumber" },
-  { id: "c-2", labelKey: "em.districtControlRoom", number: "1XX-XXX-0110", noteKey: "em.demoNumber" },
+  {
+    id: "c-2",
+    labelKey: "em.districtControlRoom",
+    number: "1XX-XXX-0110",
+    noteKey: "em.demoNumber",
+  },
   { id: "c-3", labelKey: "em.disasterResponse", number: "1XX-XXX-0120", noteKey: "em.demoNumber" },
   { id: "c-4", labelKey: "em.medical", number: "1XX-XXX-0130", noteKey: "em.demoNumber" },
   { id: "c-5", labelKey: "em.fireRescue", number: "1XX-XXX-0140", noteKey: "em.demoNumber" },
@@ -349,9 +364,33 @@ export interface SafeLocation {
 }
 
 export const safeLocations: SafeLocation[] = [
-  { id: "s-1", nameEn: "Taluk Relief Centre", nameKn: "ತಾಲೂಕು ಪರಿಹಾರ ಕೇಂದ್ರ", typeKey: "reliefCentre", distanceKm: 1.2, capacity: 400, districtId: "udupi" },
-  { id: "s-2", nameEn: "Government High School", nameKn: "ಸರ್ಕಾರಿ ಪ್ರೌಢಶಾಲೆ", typeKey: "school", distanceKm: 2.0, capacity: 250, districtId: "udupi" },
-  { id: "s-4", nameEn: "Municipal Cyclone Shelter", nameKn: "ಪೌರ ಚಂಡಮಾರುತ ಆಶ್ರಯ", typeKey: "shelter", distanceKm: 4.6, capacity: 600, districtId: "dakshina-kannada" },
+  {
+    id: "s-1",
+    nameEn: "Taluk Relief Centre",
+    nameKn: "ತಾಲೂಕು ಪರಿಹಾರ ಕೇಂದ್ರ",
+    typeKey: "reliefCentre",
+    distanceKm: 1.2,
+    capacity: 400,
+    districtId: "udupi",
+  },
+  {
+    id: "s-2",
+    nameEn: "Government High School",
+    nameKn: "ಸರ್ಕಾರಿ ಪ್ರೌಢಶಾಲೆ",
+    typeKey: "school",
+    distanceKm: 2.0,
+    capacity: 250,
+    districtId: "udupi",
+  },
+  {
+    id: "s-4",
+    nameEn: "Municipal Cyclone Shelter",
+    nameKn: "ಪೌರ ಚಂಡಮಾರುತ ಆಶ್ರಯ",
+    typeKey: "shelter",
+    distanceKm: 4.6,
+    capacity: 600,
+    districtId: "dakshina-kannada",
+  },
 ];
 
 /* --------------------------------- insights ------------------------------- */

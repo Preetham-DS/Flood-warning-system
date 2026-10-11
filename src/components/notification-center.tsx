@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/lib/app-state";
-import type { AppNotification } from "@/data/flood-service";
+import type { AppNotification } from "@/data/flood-demo-service";
 
 const kindStyle = {
   critical: { icon: ShieldAlert, className: "text-risk-critical", emoji: "🔴" },
@@ -37,13 +37,14 @@ export function NotificationItem({
       <div className="flex items-start gap-3">
         <Icon className={cn("mt-0.5 size-5 shrink-0", style.className)} aria-hidden="true" />
 
-
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className={cn("font-semibold leading-snug", style.className)}>{t(n.titleKey)}</p>
             <span className="shrink-0 text-xs text-muted-foreground">{n.time}</span>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">{lang === "kn" ? n.areaKn : n.areaEn}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {lang === "kn" ? n.areaKn : n.areaEn}
+          </p>
           {!compact ? <p className="mt-2 text-sm leading-relaxed">{t(n.bodyKey)}</p> : null}
           {n.probability !== undefined ? (
             <p className="mt-2 text-sm">

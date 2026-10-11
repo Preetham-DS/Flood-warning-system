@@ -8,14 +8,14 @@ import {
   type ReactNode,
 } from "react";
 
-import { districts, getDistrict, type District, type RiskLevel } from "@/data/karnataka";
+import { type RiskLevel } from "@/data/karnataka-demo-data";
+import { getKarnatakaDistrict, type KarnatakaDistrict } from "@/data/karnataka-districts";
 import {
-  initialNotifications,
   initialReports,
   type AppNotification,
   type CommunityReport,
   type ReportType,
-} from "@/data/flood-service";
+} from "@/data/flood-demo-service";
 import { translate, type Lang } from "@/lib/i18n";
 
 type Theme = "light" | "dark";
@@ -29,9 +29,10 @@ interface AppState {
   setTheme: (t: Theme) => void;
 
   districtId: string;
-  district: District;
+  selectedDistrict: KarnatakaDistrict | null;
   taluk: string;
   area: string;
+  clearLocation: () => void;
   setLocation: (input: { districtId: string; taluk?: string; area?: string }) => void;
   locationLabel: string;
   onboarded: boolean;
@@ -46,29 +47,35 @@ interface AppState {
   unreadCount: number;
   markRead: (id: string) => void;
   markAllRead: () => void;
-  pushSimulatedWarning: () => void;
 
   reports: CommunityReport[];
-  addReport: (input: { type: ReportType; area: string; description: string; districtId: string }) => void;
+  addReport: (input: {
+    type: ReportType;
+    area: string;
+    description: string;
+    districtId: string;
+  }) => void;
   confirmReport: (id: string) => void;
 }
 
 // Kept on globalThis so duplicated module instances (from different chunks)
 // still share one context and never break useApp().
-const g = globalThis as unknown as { __kfwAppContext?: ReturnType<typeof createContext<AppState | null>> };
+const g = globalThis as unknown as {
+  __kfwAppContext?: ReturnType<typeof createContext<AppState | null>>;
+};
 const AppContext = (g.__kfwAppContext ??= createContext<AppState | null>(null));
 const STORE_KEY = "kfw-prefs-v1";
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>("en");
   const [theme, setTheme] = useState<Theme>("light");
-  const [districtId, setDistrictId] = useState<string>("shivamogga");
-  const [taluk, setTaluk] = useState<string>("Shivamogga");
-  const [area, setArea] = useState<string>("Shivamogga");
+  const [districtId, setDistrictId] = useState<string>("");
+  const [taluk, setTaluk] = useState<string>("");
+  const [area, setArea] = useState<string>("");
   const [onboarded, setOnboarded] = useState(false);
   const [alertsEnabled, setAlertsEnabled] = useState(true);
   const [minAlertLevel, setMinAlertLevel] = useState<RiskLevel>("MODERATE");
-  const [notifications, setNotifications] = useState<AppNotification[]>(initialNotifications);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [reports, setReports] = useState<CommunityReport[]>(initialReports);
   const [hydrated, setHydrated] = useState(false);
 
@@ -89,7 +96,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }>;
         if (p.lang) setLang(p.lang);
         if (p.theme) setTheme(p.theme);
-        if (p.districtId && getDistrict(p.districtId)) setDistrictId(p.districtId);
+        if (p.districtId && getKarnatakaDistrict(p.districtId)) setDistrictId(p.districtId);
         if (p.taluk) setTaluk(p.taluk);
         if (p.area) setArea(p.area);
         if (typeof p.onboarded === "boolean") setOnboarded(p.onboarded);
@@ -106,7 +113,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     localStorage.setItem(
       STORE_KEY,
-      JSON.stringify({ lang, theme, districtId, taluk, area, onboarded, alertsEnabled, minAlertLevel }),
+      JSON.stringify({
+        lang,
+        theme,
+        districtId,
+        taluk,
+        area,
+        onboarded,
+        alertsEnabled,
+        minAlertLevel,
+      }),
     );
   }, [hydrated, lang, theme, districtId, taluk, area, onboarded, alertsEnabled, minAlertLevel]);
 
@@ -121,15 +137,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [lang],
   );
 
-  const district = getDistrict(districtId) ?? districts[0]!;
+  const selectedDistrict = districtId ? (getKarnatakaDistrict(districtId) ?? null) : null;
+  const clearLocation = useCallback(() => {
+    setDistrictId("");
+    setTaluk("");
+    setArea("");
+  }, []);
 
   const setLocation = useCallback(
-    ({ districtId: id, taluk: tk, area: ar }: { districtId: string; taluk?: string; area?: string }) => {
-      const d = getDistrict(id);
+    ({
+      districtId: id,
+      taluk: tk,
+      area: ar,
+    }: {
+      districtId: string;
+      taluk?: string;
+      area?: string;
+    }) => {
+      const d = getKarnatakaDistrict(id);
       if (!d) return;
       setDistrictId(id);
-      setTaluk(tk ?? d.taluks[0] ?? d.name);
-      setArea(ar ?? tk ?? d.taluks[0] ?? d.name);
+      setTaluk(tk ?? "");
+      setArea(ar ?? tk ?? "");
     },
     [],
   );
@@ -141,40 +170,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }, []);
 
-  const pushSimulatedWarning = useCallback(() => {
-    const d = getDistrict(districtId) ?? districts[0]!;
-    const critical = d.risk === "CRITICAL" || d.risk === "HIGH";
-    const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    setNotifications((prev) => [
-      {
-        id: `n-${Date.now()}`,
-        kind: critical ? "critical" : "warning",
-        titleKey: critical ? "notif.criticalTitle" : "notif.risingTitle",
-        bodyKey: critical ? "notif.criticalBody" : "notif.risingBody",
-        areaEn: `${area}, ${d.name}`,
-        areaKn: `${area}, ${d.nameKn}`,
-        time: stamp,
-        probability: d.probability,
-        read: false,
-      },
-      ...prev,
-    ]);
-  }, [districtId, area]);
-
   const addReport = useCallback(
     ({
       type,
       area: reportArea,
       description,
       districtId: rDistrict,
-    }: { type: ReportType; area: string; description: string; districtId: string }) => {
-      const d = getDistrict(rDistrict) ?? districts[0]!;
+    }: {
+      type: ReportType;
+      area: string;
+      description: string;
+      districtId: string;
+    }) => {
+      const d = getKarnatakaDistrict(rDistrict);
+      if (!d) return;
       setReports((prev) => [
         {
           id: `r-${Date.now()}`,
           type,
-          areaEn: `${reportArea}, ${d.name}`,
-          areaKn: `${reportArea}, ${d.nameKn}`,
+          areaEn: `${reportArea.trim() || d.name}, ${d.name}`,
+          areaKn: `${reportArea.trim() || d.nameKn || d.name}, ${d.nameKn || d.name}`,
           districtId: rDistrict,
           descriptionEn: description,
           descriptionKn: description,
@@ -208,11 +223,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setTheme,
       toggleTheme: () => setTheme((v) => (v === "dark" ? "light" : "dark")),
       districtId,
-      district,
+      selectedDistrict,
       taluk,
       area,
       setLocation,
-      locationLabel: `${area}, ${lang === "kn" ? district.nameKn : district.name}`,
+      clearLocation,
+      locationLabel: selectedDistrict
+        ? area || taluk
+          ? `${area || taluk}, ${lang === "kn" ? selectedDistrict.nameKn ?? selectedDistrict.name : selectedDistrict.name}`
+          : lang === "kn"
+            ? selectedDistrict.nameKn ?? selectedDistrict.name
+            : selectedDistrict.name
+        : lang === "kn"
+          ? "ಜಿಲ್ಲೆ ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ"
+          : "No district selected",
       onboarded,
       completeOnboarding: () => setOnboarded(true),
       alertsEnabled,
@@ -223,15 +247,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
       unreadCount: notifications.filter((n) => !n.read).length,
       markRead,
       markAllRead,
-      pushSimulatedWarning,
       reports,
       addReport,
       confirmReport,
     }),
     [
-      lang, t, theme, districtId, district, taluk, area, setLocation, onboarded,
-      alertsEnabled, minAlertLevel, notifications, markRead, markAllRead,
-      pushSimulatedWarning, reports, addReport, confirmReport,
+      lang,
+      t,
+      theme,
+      districtId,
+      selectedDistrict,
+      taluk,
+      area,
+      setLocation,
+      clearLocation,
+      onboarded,
+      alertsEnabled,
+      minAlertLevel,
+      notifications,
+      markRead,
+      markAllRead,
+      reports,
+      addReport,
+      confirmReport,
     ],
   );
 

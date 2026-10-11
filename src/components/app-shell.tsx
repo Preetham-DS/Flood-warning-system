@@ -2,8 +2,11 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Activity,
+  AlertCircle,
   BarChart3,
   BellRing,
+  CircleDot,
+  Crosshair,
   Home,
   Info,
   LifeBuoy,
@@ -45,7 +48,10 @@ function LanguageSwitcher({ className }: { className?: string }) {
   const { lang, setLang, t } = useApp();
   return (
     <div
-      className={cn("flex items-center rounded-lg border border-border bg-card p-0.5", className)}
+      className={cn(
+        "flex items-center rounded-full border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-800",
+        className,
+      )}
       role="group"
       aria-label={t("prefs.language")}
     >
@@ -56,10 +62,10 @@ function LanguageSwitcher({ className }: { className?: string }) {
           onClick={() => setLang(l.code)}
           aria-pressed={lang === l.code}
           className={cn(
-            "min-h-9 rounded-md px-2.5 text-sm font-medium transition-colors",
+            "rounded-full px-3 py-1 transition-colors",
             lang === l.code
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+              ? "bg-white text-slate-900 shadow-xs font-semibold dark:bg-slate-900 dark:text-white"
+              : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white",
           )}
         >
           {l.nativeLabel}
@@ -80,7 +86,11 @@ function ThemeToggle() {
       aria-label={t("prefs.toggleTheme")}
       title={theme === "dark" ? t("prefs.light") : t("prefs.dark")}
     >
-      {theme === "dark" ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}
+      {theme === "dark" ? (
+        <Sun className="size-5" aria-hidden="true" />
+      ) : (
+        <Moon className="size-5" aria-hidden="true" />
+      )}
     </Button>
   );
 }
@@ -108,29 +118,87 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Brand() {
-  const { t } = useApp();
+function DesktopBrand() {
   return (
     <Link to="/" className="flex items-center gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <Waves className="size-5" aria-hidden="true" />
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#009688] font-bold text-white text-xs">
+        FW
       </span>
-      <span className="min-w-0">
-        <span className="block truncate font-display text-base font-semibold leading-tight">
-          {t("app.name")}
+      <div className="min-w-0">
+        <span className="block truncate text-sm font-semibold text-white leading-tight">
+          Flood warning
         </span>
-        <span className="block truncate text-xs text-muted-foreground">{t("app.tagline")}</span>
-      </span>
+        <span className="block truncate text-xs text-slate-400">
+          Community response
+        </span>
+      </div>
     </Link>
   );
 }
 
+function DesktopNavList() {
+  const { t } = useApp();
+
+  return (
+    <nav aria-label={t("nav.sections")}>
+      <ul className="space-y-1">
+        {navItems.map(({ to, labelKey }) => (
+          <li key={to}>
+            <Link
+              to={to}
+              activeOptions={{ exact: to === "/" }}
+              className="group relative flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white data-[status=active]:bg-[#183149] data-[status=active]:text-white"
+            >
+              <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#009688] hidden group-data-[status=active]:block" />
+              <span>{t(labelKey)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function DesktopAreaStatusCard() {
+  const { selectedDistrict, lang } = useApp();
+  return (
+    <div className="rounded-xl border border-white/10 bg-[#183149] p-3 text-left">
+      <span
+        className={cn(
+          "inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+          selectedDistrict
+            ? "bg-teal-900/60 text-teal-300 border border-teal-500/30"
+            : "bg-[#ccfbf1] text-[#0f766e]",
+        )}
+      >
+        {selectedDistrict
+          ? (lang === "kn" ? "ಪ್ರದೇಶ ಆಯ್ಕೆಯಾಗಿದೆ" : "AREA SET")
+          : (lang === "kn" ? "ಪ್ರದೇಶ ಆಯ್ಕೆಯಾಗಿಲ್ಲ" : "AREA NOT SET")}
+      </span>
+      <p className="mt-2 text-xs leading-relaxed text-slate-300">
+        {selectedDistrict
+          ? (lang === "kn" ? selectedDistrict.nameKn ?? selectedDistrict.name : selectedDistrict.name)
+          : (lang === "kn"
+              ? "ಸ್ಥಳೀಯ ಮಾಹಿತಿಯನ್ನು ನೋಡಲು ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+              : "Choose a district to see local information.")}
+      </p>
+    </div>
+  );
+}
+
+const mobileBottomTabs = [
+  { to: "/", labelKey: "nav.home", icon: Home },
+  { to: "/risk-map", labelKey: "nav.map", icon: Crosshair },
+  { to: "/alerts", labelKey: "nav.alerts", icon: AlertCircle },
+  { to: "/my-area", labelKey: "nav.myArea", icon: CircleDot },
+] as const;
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t, locationLabel, district } = useApp();
+  const { t } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-slate-50 text-foreground dark:bg-background">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -139,122 +207,95 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-sidebar-border bg-sidebar p-4 lg:flex">
-        <Brand />
-        <div className="mt-6 flex-1 overflow-y-auto">
-          <NavList />
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[#1a3350] bg-[#112338] p-5 text-white lg:flex">
+        <DesktopBrand />
+        <p className="mt-7 px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          YOUR DASHBOARD
+        </p>
+        <div className="mt-2 flex-1 overflow-y-auto">
+          <DesktopNavList />
         </div>
-        <div className="space-y-3 border-t border-sidebar-border pt-4">
-          <LanguageSwitcher className="w-full justify-between" />
-          <LocationDialog
-            trigger={
-              <Button variant="secondary" className="w-full min-h-11 justify-start">
-                <MapPin className="size-4" aria-hidden="true" />
-                <span className="truncate">{locationLabel}</span>
-              </Button>
-            }
-          />
-          <p className="text-[11px] leading-relaxed text-muted-foreground">{t("common.demoData")}</p>
+        <div className="mt-auto pt-4">
+          <DesktopAreaStatusCard />
         </div>
       </aside>
 
-      <div className="lg:pl-72">
-        <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
-          <div className="flex items-center gap-2 px-4 py-3 lg:px-8">
-            <div className="lg:hidden">
-              <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                <SheetTrigger asChild>
-                  <Button variant="outline" size="icon" className="min-h-11 min-w-11" aria-label={t("nav.menu")}>
-                    <Menu className="size-5" aria-hidden="true" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="w-[18rem] p-4">
-                  <SheetHeader className="p-0">
-                    <SheetTitle className="text-left">{t("nav.sections")}</SheetTitle>
-                  </SheetHeader>
-                  <div className="mt-4">
-                    <NavList onNavigate={() => setMenuOpen(false)} />
-                  </div>
-                  <div className="mt-6">
-                    <LanguageSwitcher className="w-full justify-between" />
-                  </div>
-                </SheetContent>
-              </Sheet>
-            </div>
-            <div className="min-w-0 flex-1 lg:hidden">
-              <Brand />
-            </div>
-            <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
-              <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span className="truncate text-sm font-medium">{locationLabel}</span>
-              <RiskBadge level={district.risk} short size="sm" />
-            </div>
-            <div className="flex items-center gap-2">
-              <LanguageSwitcher className="hidden sm:flex lg:hidden" />
-              <NotificationBell />
-              <ThemeToggle />
-            </div>
+      <div className="lg:pl-64">
+        {/* Desktop top bar */}
+        <header className="sticky top-0 z-20 hidden border-b border-slate-200/80 bg-white/95 px-8 py-3.5 backdrop-blur lg:flex lg:items-center lg:justify-between dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <span>KARNATAKA</span>
+            <span>/</span>
+            <span className="text-slate-600 dark:text-slate-300">FLOOD SAFETY</span>
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-border bg-panel px-4 py-2 lg:hidden">
-            <LocationDialog
-              trigger={
-                <button
-                  type="button"
-                  className="flex min-w-0 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
-                >
-                  <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="truncate">{locationLabel}</span>
-                </button>
-              }
-            />
-            <RiskBadge level={district.risk} short size="sm" />
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher />
+            <ThemeToggle />
           </div>
         </header>
 
-        <main id="main-content" className="px-4 pb-28 pt-5 lg:px-8 lg:pb-12">
+        {/* Mobile top bar */}
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/95">
+          <Link to="/" className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            FloodWatch
+          </Link>
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-10 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                aria-label={t("nav.menu")}
+              >
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[18rem] p-5">
+              <SheetHeader className="p-0 text-left">
+                <SheetTitle className="text-lg font-bold text-slate-900 dark:text-white">
+                  FloodWatch
+                </SheetTitle>
+              </SheetHeader>
+              <div className="mt-6">
+                <NavList onNavigate={() => setMenuOpen(false)} />
+              </div>
+              <div className="mt-6 space-y-4 border-t pt-4">
+                <LanguageSwitcher className="w-full justify-center" />
+                <div className="flex justify-center">
+                  <ThemeToggle />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </header>
+
+        <main id="main-content" className="px-4 pb-24 pt-4 lg:px-8 lg:pb-12 lg:pt-6">
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>
 
       {/* Mobile bottom navigation */}
       <nav
-        aria-label={t("nav.sections")}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/98 backdrop-blur lg:hidden"
+        aria-label="Mobile Navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/98 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/98"
       >
-        <ul className="grid grid-cols-5">
-          {bottomItems.map(({ to, labelKey, icon: Icon }) => (
+        <ul className="grid grid-cols-4">
+          {mobileBottomTabs.map(({ to, labelKey, icon: Icon }) => (
             <li key={to}>
               <Link
                 to={to}
                 activeOptions={{ exact: to === "/" }}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium text-muted-foreground data-[status=active]:text-primary"
+                className="group relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium text-slate-500 transition-colors data-[status=active]:text-[#009688] dark:text-slate-400 dark:data-[status=active]:text-[#009688]"
               >
-                <Icon className="size-5" aria-hidden="true" />
-                <span className="truncate">{t(labelKey)}</span>
+                <span className="absolute top-0 inset-x-3 h-0.5 bg-[#009688] hidden group-data-[status=active]:block" />
+                <Icon
+                  className="size-5 text-slate-400 group-data-[status=active]:text-[#009688] dark:text-slate-400"
+                  aria-hidden="true"
+                />
+                <span>{t(labelKey)}</span>
               </Link>
             </li>
           ))}
-          <li>
-            <Sheet>
-              <SheetTrigger asChild>
-                <button
-                  type="button"
-                  className="flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium text-muted-foreground"
-                >
-                  <Menu className="size-5" aria-hidden="true" />
-                  <span>{t("nav.more")}</span>
-                </button>
-              </SheetTrigger>
-              <SheetContent side="bottom" className="max-h-[80vh] overflow-y-auto p-4">
-                <SheetHeader className="p-0">
-                  <SheetTitle className="text-left">{t("nav.sections")}</SheetTitle>
-                </SheetHeader>
-                <div className="mt-4">
-                  <NavList />
-                </div>
-              </SheetContent>
-            </Sheet>
-          </li>
         </ul>
       </nav>
     </div>

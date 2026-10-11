@@ -1,33 +1,39 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Image as ImageIcon, MapPin, Megaphone, ThumbsUp, Users } from "lucide-react";
+import { Image as ImageIcon, MapPin, Megaphone, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/app-shell";
-import { DemoTag } from "@/components/risk";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { districts } from "@/data/karnataka";
-import type { ReportType } from "@/data/flood-service";
+import { karnatakaDistricts } from "@/data/karnataka-districts";
+import type { ReportType } from "@/data/flood-demo-service";
 import { useApp } from "@/lib/app-state";
 
 export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
-      { title: "Community Flood Reports — Karnataka Flood Watch" },
+      { title: "Community Reports — Karnataka Flood Watch" },
       {
         name: "description",
         content:
-          "Citizens report flooded roads, rising water and blocked drains in Karnataka, and confirm reports from their neighbourhood.",
+          "Submit a local observation for this browser session. Reports are not sent to authorities or responders and are not independently verified.",
       },
-      { property: "og:title", content: "Community Flood Reports — Karnataka" },
+      { property: "og:title", content: "Community Reports — Karnataka" },
       {
         property: "og:description",
-        content: "Local, citizen-verified flood information from across Karnataka.",
+        content:
+          "Session-only reports are not sent to authorities or responders and are not independently verified.",
       },
     ],
   }),
@@ -45,20 +51,33 @@ const reportTypes: ReportType[] = [
 ];
 
 function CommunityPage() {
-  const { t, lang, district, area, reports, addReport, confirmReport } = useApp();
+  const { t, lang, area, reports, addReport } = useApp();
   const [type, setType] = useState<ReportType>("floodedRoad");
-  const [reportDistrict, setReportDistrict] = useState(district.id);
+  const [reportDistrict, setReportDistrict] = useState("");
   const [place, setPlace] = useState(area);
   const [description, setDescription] = useState("");
   const [photoName, setPhotoName] = useState<string | null>(null);
 
+  // The existing session store also contains preloaded demo reports. New reports
+  // use Date.now() in their IDs, so only those are shown in this page's feed.
+  const sessionReports = reports.filter((report) => /^r-\d{13}$/.test(report.id));
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!reportDistrict) {
+      toast.error(t("home.chooseArea"));
+      return;
+    }
     if (description.trim().length < 5) {
       toast.error(t("com.needDescription"));
       return;
     }
-    addReport({ type, area: place || area, description: description.trim(), districtId: reportDistrict });
+    addReport({
+      type,
+      area: place || area,
+      description: description.trim(),
+      districtId: reportDistrict,
+    });
     setDescription("");
     setPhotoName(null);
     toast.success(t("com.submitted"));
@@ -75,8 +94,13 @@ function CommunityPage() {
             </h1>
             <p className="mt-1 max-w-2xl text-muted-foreground">{t("com.subtitle")}</p>
           </div>
-          <DemoTag />
         </header>
+
+        <Card>
+          <CardContent className="space-y-2 pt-5">
+            <p className="font-medium">{t("com.sessionNotice")}</p>
+          </CardContent>
+        </Card>
 
         <div className="grid gap-5 lg:grid-cols-[1fr_1.3fr]">
           <Card>
@@ -92,12 +116,12 @@ function CommunityPage() {
                   <Label htmlFor="rep-district">{t("common.district")}</Label>
                   <Select value={reportDistrict} onValueChange={setReportDistrict}>
                     <SelectTrigger id="rep-district" className="min-h-11">
-                      <SelectValue />
+                      <SelectValue placeholder={t("home.chooseArea")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {districts.map((d) => (
+                      {karnatakaDistricts.map((d) => (
                         <SelectItem key={d.id} value={d.id}>
-                          {lang === "kn" ? d.nameKn : d.name}
+                          {lang === "kn" ? d.nameKn ?? d.name : d.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -156,71 +180,53 @@ function CommunityPage() {
                   {photoName ? <p className="text-xs text-muted-foreground">{photoName}</p> : null}
                 </div>
 
-                <Button type="submit" className="min-h-11 w-full">
+                <Button type="submit" className="min-h-11 w-full" disabled={!reportDistrict}>
                   {t("com.submit")}
                 </Button>
-                <p className="text-xs text-muted-foreground">{t("common.demoData")}</p>
               </form>
             </CardContent>
           </Card>
 
           <section aria-labelledby="feed-heading" className="space-y-4">
             <h2 id="feed-heading" className="text-xl font-semibold">
-              {t("com.feed")} ({reports.length})
+              {t("com.sessionFeed")} ({sessionReports.length})
             </h2>
-            <ul className="space-y-3">
-              {reports.map((r) => (
-                <li key={r.id} className="panel-surface p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-base font-semibold">{t(`rt.${r.type}`)}</p>
-                    <span
-                      className={
-                        r.verified
-                          ? "rounded-full border border-risk-low/40 bg-risk-low-soft px-2.5 py-0.5 text-xs font-semibold text-risk-low"
-                          : "rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-semibold text-muted-foreground"
-                      }
-                    >
-                      {r.verified ? t("com.verified") : t("com.unverified")}
-                    </span>
-                  </div>
-                  <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <MapPin className="size-4 text-primary" aria-hidden="true" />
-                    {lang === "kn" ? r.areaKn : r.areaEn}
-                    <span aria-hidden="true">·</span>
-                    {r.minutesAgo === 0
-                      ? t("com.justNow")
-                      : `${r.minutesAgo} ${t("common.minutesAgo")}`}
-                  </p>
-                  <p className="mt-2 leading-relaxed" lang={lang}>
-                    {lang === "kn" ? r.descriptionKn : r.descriptionEn}
-                  </p>
-                  <p className="mt-3 text-sm font-medium">
-                    {r.confirmations} {t("com.peopleConfirmed")}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button
-                      variant={r.confirmedByMe ? "secondary" : "default"}
-                      className="min-h-11"
-                      disabled={r.confirmedByMe}
-                      onClick={() => {
-                        confirmReport(r.id);
-                        toast.success(t("com.confirmed"));
-                      }}
-                    >
-                      {r.confirmedByMe ? (
-                        <CheckCircle2 className="size-4" aria-hidden="true" />
-                      ) : (
-                        <ThumbsUp className="size-4" aria-hidden="true" />
-                      )}
-                      {r.confirmedByMe ? t("com.confirmed") : t("com.confirm")}
-                    </Button>
-                    <Button variant="outline" className="min-h-11" asChild>
-                      <Link to="/risk-map">{t("common.viewLocation")}</Link>
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {sessionReports.length === 0 ? (
+              <Card>
+                <CardContent className="py-8 text-center text-muted-foreground">
+                  {t("com.noSessionReports")}
+                </CardContent>
+              </Card>
+            ) : (
+              <ul className="space-y-3">
+                {sessionReports.map((r) => (
+                  <li key={r.id} className="panel-surface p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-base font-semibold">{t(`rt.${r.type}`)}</p>
+                      <span className="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+                        {t("com.sessionUnverified")}
+                      </span>
+                    </div>
+                    <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                      <MapPin className="size-4 text-primary" aria-hidden="true" />
+                      {lang === "kn" ? r.areaKn : r.areaEn}
+                      <span aria-hidden="true">·</span>
+                      {r.minutesAgo === 0
+                        ? t("com.justNow")
+                        : `${r.minutesAgo} ${t("common.minutesAgo")}`}
+                    </p>
+                    <p className="mt-2 leading-relaxed" lang={lang}>
+                      {lang === "kn" ? r.descriptionKn : r.descriptionEn}
+                    </p>
+                    <div className="mt-3">
+                      <Button variant="outline" className="min-h-11" asChild>
+                        <Link to="/risk-map">{t("common.viewLocation")}</Link>
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </div>
       </div>

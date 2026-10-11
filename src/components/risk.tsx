@@ -1,10 +1,13 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { RiskLevel, Trend } from "@/data/karnataka";
+import type { RiskLevel, Trend } from "@/data/karnataka-demo-data";
 import { useApp } from "@/lib/app-state";
 
-export const riskStyles: Record<RiskLevel, { chip: string; text: string; bar: string; dot: string; emoji: string }> = {
+export const riskStyles: Record<
+  RiskLevel,
+  { chip: string; text: string; bar: string; dot: string; emoji: string }
+> = {
   LOW: {
     chip: "bg-risk-low-soft text-risk-low border-risk-low/35",
     text: "text-risk-low",
@@ -74,7 +77,8 @@ export function RiskBadge({
 
 export function TrendPill({ trend, className }: { trend: Trend; className?: string }) {
   const { t } = useApp();
-  const Icon = trend === "increasing" ? ArrowUpRight : trend === "decreasing" ? ArrowDownRight : ArrowRight;
+  const Icon =
+    trend === "increasing" ? ArrowUpRight : trend === "decreasing" ? ArrowDownRight : ArrowRight;
   return (
     <span
       className={cn(
@@ -114,7 +118,10 @@ export function ProbabilityBar({
         aria-label={label ?? "value"}
       >
         <div
-          className={cn("h-full rounded-full transition-[width] duration-500", riskStyles[level].bar)}
+          className={cn(
+            "h-full rounded-full transition-[width] duration-500",
+            riskStyles[level].bar,
+          )}
           style={{ width: `${Math.max(2, Math.min(100, value))}%` }}
         />
       </div>

@@ -10,10 +10,9 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportLovableError } from "../lib/editor-preview-error-reporting";
 import { AppProvider } from "@/lib/app-state";
 import { Toaster } from "@/components/ui/sonner";
-
 
 function NotFoundComponent() {
   return (
@@ -89,7 +88,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Karnataka Flood Watch — AI Flood Early Warning" },
       {
         property: "og:description",
-        content: "Risk maps, AI predictions, alerts and community reports for Karnataka flood safety.",
+        content:
+          "Risk maps, AI predictions, alerts and community reports for Karnataka flood safety.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -107,7 +107,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
-
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -141,5 +140,4 @@ function RootComponent() {
       </AppProvider>
     </QueryClientProvider>
   );
-
 }

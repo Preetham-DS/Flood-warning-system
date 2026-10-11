@@ -1,16 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Building2, CloudRain, Droplets, MapPin, Waves } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { MapPin } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { LocationDialog } from "@/components/location-dialog";
-import { KarnatakaMap } from "@/components/karnataka-map";
-import { DemoTag, ProbabilityBar, RiskBadge, TrendPill, riskStyles } from "@/components/risk";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { alerts, buildTimeline, safeLocations } from "@/data/flood-service";
-import { districts } from "@/data/karnataka";
+import {
+  fetchEnvironmentalData,
+  type EnvironmentalData,
+  type EnvironmentalReading,
+} from "@/lib/environment-api";
 import { useApp } from "@/lib/app-state";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/my-area")({
   head: () => ({
@@ -18,13 +19,12 @@ export const Route = createFileRoute("/my-area")({
       { title: "My Area Flood Status — Karnataka Flood Watch" },
       {
         name: "description",
-        content:
-          "Personalised flood status for your Karnataka area: current risk, 6-hour risk timeline, nearby risk areas and emergency locations.",
+        content: "Verified local flood-risk and environmental information is not available yet.",
       },
       { property: "og:title", content: "My Area Flood Status" },
       {
         property: "og:description",
-        content: "Track flood risk, rainfall and water levels for your own taluk and village.",
+        content: "Current status for your selected place.",
       },
     ],
   }),
@@ -32,16 +32,61 @@ export const Route = createFileRoute("/my-area")({
 });
 
 function MyAreaPage() {
-  const { t, lang, district, locationLabel, taluk } = useApp();
-  const timeline = buildTimeline(district);
-  const nearby = districts
-    .filter((d) => d.id !== district.id)
-    .map((d) => ({ d, dist: Math.hypot(d.lat - district.lat, d.lon - district.lon) }))
-    .sort((a, b) => a.dist - b.dist)
-    .slice(0, 4);
-  const areaAlerts = alerts.filter((a) => a.districtId === district.id && a.status === "active");
-  const shelters = safeLocations.filter((s) => s.districtId === district.id);
-  const shownShelters = shelters.length > 0 ? shelters : safeLocations.slice(0, 2);
+  const { t, selectedDistrict, locationLabel } = useApp();
+  const selectedDistrictId = selectedDistrict?.id ?? null;
+  const [environment, setEnvironment] = useState<EnvironmentalData | null>(null);
+  const [loadState, setLoadState] = useState<"idle" | "loading" | "error" | "ready">("idle");
+  const [retryCount, setRetryCount] = useState(0);
+
+  useEffect(() => {
+    if (!selectedDistrictId) {
+      setEnvironment(null);
+      setLoadState("idle");
+      return;
+    }
+
+    const controller = new AbortController();
+    setEnvironment(null);
+    setLoadState("loading");
+    fetchEnvironmentalData(selectedDistrictId, controller.signal)
+      .then((data) => {
+        if (data.district_id !== selectedDistrictId) {
+          throw new Error("Backend returned a different district.");
+        }
+        setEnvironment(data);
+        setLoadState("ready");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadState("error");
+      });
+
+    return () => controller.abort();
+  }, [selectedDistrictId, retryCount]);
+
+  if (!selectedDistrict) {
+    return (
+      <AppShell>
+        <div className="space-y-6">
+          <header>
+            <h1 className="text-2xl font-semibold sm:text-3xl">{t("area.title")}</h1>
+            <p className="mt-1 text-muted-foreground">{t("home.chooseArea")}</p>
+          </header>
+          <Card>
+            <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
+              <p>{t("home.chooseArea")}</p>
+              <LocationDialog
+                trigger={
+                  <Button variant="outline" className="min-h-11">
+                    {t("area.change")}
+                  </Button>
+                }
+              />
+            </CardContent>
+          </Card>
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>
@@ -53,150 +98,174 @@ function MyAreaPage() {
               <MapPin className="size-5 text-primary" aria-hidden="true" />
               {locationLabel}
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("common.taluk")}: {taluk}
-            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <DemoTag />
-            <LocationDialog
-              trigger={<Button variant="outline" className="min-h-11">{t("area.change")}</Button>}
-            />
-          </div>
+          <LocationDialog
+            trigger={
+              <Button variant="outline" className="min-h-11">
+                {t("area.change")}
+              </Button>
+            }
+          />
         </header>
 
-        <section className={cn("rounded-2xl border p-5", riskStyles[district.risk].chip)}>
-          <p className="text-sm font-semibold uppercase tracking-widest">{t("home.currentRisk")}</p>
-          <div className="mt-2 flex flex-wrap items-end gap-4">
-            <p className="font-display text-4xl font-bold">
-              <span aria-hidden="true">{riskStyles[district.risk].emoji}</span>{" "}
-              {t(`risk.short.${district.risk}`)}
-            </p>
-            <p className="text-2xl font-semibold tabular-nums">{district.probability}%</p>
-            <TrendPill trend={district.trend} />
-          </div>
-          <div className="mt-4 max-w-lg">
-            <ProbabilityBar value={district.probability} level={district.risk} />
-          </div>
-        </section>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { icon: CloudRain, k: "cond.rainfall", v: `${district.conditions.rainfallMm} mm` },
-            { icon: Waves, k: "cond.waterLevel", v: `${district.conditions.waterLevelM} m` },
-            { icon: Droplets, k: "cond.forecast", v: `${district.conditions.forecastRainfallMm} mm` },
-            { icon: Droplets, k: "cond.soil", v: `${district.conditions.soilMoisturePct}%` },
-          ].map(({ icon: Icon, k, v }) => (
-            <div key={k} className="panel-surface p-4">
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Icon className="size-4 text-primary" aria-hidden="true" />
-                {t(k)}
-              </p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums">{v}</p>
-            </div>
-          ))}
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t("area.timeline")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ol className="grid gap-3 sm:grid-cols-4">
-              {timeline.map((point) => (
-                <li
-                  key={point.label}
-                  className={cn("rounded-xl border p-4", riskStyles[point.risk].chip)}
-                >
-                  <p className="text-sm font-semibold uppercase tracking-wide">{point.label}</p>
-                  <p className="mt-2 flex items-center gap-2 text-xl font-bold">
-                    <span aria-hidden="true">{riskStyles[point.risk].emoji}</span>
-                    {t(`risk.short.${point.risk}`)}
+        <section aria-live="polite" className="space-y-4">
+          <h2 className="text-xl font-semibold">{t("area.environmentTitle")}</h2>
+          <p className="text-sm text-muted-foreground">{t("area.environmentDisclaimer")}</p>
+          {loadState === "loading" && (
+            <Card>
+              <CardContent className="pt-6 text-muted-foreground">
+                {t("area.loadingReadings")}
+              </CardContent>
+            </Card>
+          )}
+          {loadState === "error" && (
+            <Card>
+              <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
+                <p className="text-muted-foreground">{t("area.loadError")}</p>
+                <Button variant="outline" onClick={() => setRetryCount((count) => count + 1)}>
+                  {t("area.retryReadings")}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+          {loadState === "ready" && environment && (
+            <div className="grid gap-4 lg:grid-cols-2">
+              <EnvironmentalReadingCard
+                title={t("area.precipitation")}
+                reading={environment.precipitation}
+                t={t}
+                kind="precipitation"
+              />
+              <EnvironmentalReadingCard
+                title={t("area.riverLevel")}
+                reading={environment.river_level}
+                t={t}
+                kind="river"
+              />
+              <Card className="lg:col-span-2">
+                <CardContent className="space-y-2 pt-6 text-sm text-muted-foreground">
+                  <p>{t("area.pointDisclaimer")}</p>
+                  <p>{t("area.pointMethod")}</p>
+                  {environment.representative_point.crosswalk_note && (
+                    <p>{t("area.provisionalPointCrosswalk")}</p>
+                  )}
+                  <p>
+                    {environment.representative_point.latitude.toFixed(4)}, {" "}
+                    {environment.representative_point.longitude.toFixed(4)} ·{" "}
+                    {environment.representative_point.source_feature_name} ·{" "}
+                    {environment.representative_point.geography_version}
                   </p>
-                  <p className="mt-1 text-sm tabular-nums">{point.probability}%</p>
-                </li>
-              ))}
-            </ol>
-          </CardContent>
-        </Card>
-
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">{t("area.nearbyRisk")}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ul className="space-y-3">
-                {nearby.map(({ d }) => (
-                  <li key={d.id} className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 truncate font-medium">{lang === "kn" ? d.nameKn : d.name}</span>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="tabular-nums text-sm">{d.probability}%</span>
-                      <RiskBadge level={d.risk} short size="sm" />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <KarnatakaMap selectedId={district.id} compact className="aspect-[4/3]" />
-            </CardContent>
-          </Card>
-
-          <div className="space-y-5">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">{t("area.activeAlerts")}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {areaAlerts.length === 0 ? (
-                  <p className="text-muted-foreground">{t("area.noAlerts")}</p>
-                ) : (
-                  <ul className="space-y-3">
-                    {areaAlerts.map((a) => (
-                      <li key={a.id} className="rounded-lg border border-border bg-panel p-3">
-                        <p className="font-semibold">{t(`sev.${a.severity}`)}</p>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          {lang === "kn" ? a.areaKn : a.areaEn} · {a.issuedAt}
-                        </p>
-                        <p className="mt-2 text-sm" lang={lang}>
-                          {t(`sev.body.${a.severity}`)}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <Button variant="secondary" className="mt-4 min-h-11" asChild>
-                  <Link to="/alerts">{t("nav.alerts")}</Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">{t("area.nearbyEmergency")}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <ul className="space-y-3">
-                  {shownShelters.map((s) => (
-                    <li key={s.id} className="flex items-start gap-3 rounded-lg border border-border p-3">
-                      <Building2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-                      <div>
-                        <p className="font-medium">{lang === "kn" ? s.nameKn : s.nameEn}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {t(`type.${s.typeKey}`)} · {s.distanceKm} km {t("em.away")} · {t("em.capacity")}{" "}
-                          {s.capacity}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <Button variant="outline" className="min-h-11" asChild>
-                  <Link to="/emergency">{t("nav.emergency")}</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+                  <p>
+                    <a href="/data/karnataka-district-boundaries.geojson" className="underline">
+                      District GeoJSON
+                    </a>
+                    {" · "}
+                    <a href="/data/karnataka-district-boundaries.md" className="underline">
+                      Source and version
+                    </a>
+                    {" · © "}
+                    <a
+                      href="https://www.openstreetmap.org/copyright"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      OpenStreetMap contributors
+                    </a>
+                    {" · "}
+                    <a
+                      href="https://opendatacommons.org/licenses/odbl/1-0/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      ODbL 1.0
+                    </a>
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </section>
       </div>
     </AppShell>
+  );
+}
+
+function EnvironmentalReadingCard({
+  title,
+  reading,
+  t,
+  kind,
+}: {
+  title: string;
+  reading: EnvironmentalReading;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+  kind: "precipitation" | "river";
+}) {
+  const statusKey = {
+    available: "area.statusAvailable",
+    stale: "area.statusStale",
+    unavailable: "area.statusUnavailable",
+    unverified: "area.statusUnverified",
+    error: "area.statusError",
+  }[reading.status];
+  const validTime = reading.valid_time
+    ? reading.time_zone === "UTC"
+      ? `${new Date(reading.valid_time).toLocaleString(undefined, { timeZone: "UTC" })} UTC`
+      : kind === "river" && reading.time_zone === null
+        ? `${reading.valid_time} (${t("area.timeZoneUnknown")})`
+        : reading.valid_time
+    : null;
+  const retrievedTime = new Date(reading.retrieved_at).toLocaleString(undefined, {
+    timeZone: "UTC",
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <p className="text-sm text-muted-foreground">{t(statusKey)}</p>
+        <CardTitle className="text-lg">{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {reading.value !== null && reading.value !== undefined && reading.unit ? (
+          <p className="text-3xl font-semibold tabular-nums">
+            {reading.value.toFixed(1)} {reading.unit}
+          </p>
+        ) : (
+          <p className="text-muted-foreground">
+            {reading.status === "unavailable"
+              ? t("area.noStation")
+              : reading.status === "unverified"
+                ? t("area.riverUnverified")
+                : t("area.providerError")}
+          </p>
+        )}
+        {kind === "precipitation" && (
+          <p className="text-sm text-muted-foreground">{t("area.modelEstimate")}</p>
+        )}
+        {reading.station && (
+          <div className="text-sm text-muted-foreground">
+            <p>{reading.station.name}{reading.station.river ? ` · ${reading.station.river}` : ""}</p>
+            <p>
+              {reading.station.district} · {reading.station.latitude.toFixed(4)},{" "}
+              {reading.station.longitude.toFixed(4)}
+            </p>
+          </div>
+        )}
+        <div className="space-y-1 text-sm text-muted-foreground">
+          {validTime && <p>{t("area.validTime")}: {validTime}</p>}
+          <p>
+            {t("area.retrievedTime")}: {retrievedTime} UTC
+          </p>
+          <p>
+            {t("common.source")}: {" "}
+            <a href={reading.source_url} target="_blank" rel="noreferrer" className="underline">
+              {reading.source}
+            </a>
+          </p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Crosshair, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -14,9 +14,16 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { districts, getDistrict, type RiskLevel } from "@/data/karnataka";
+import { getDistrict, type RiskLevel } from "@/data/karnataka-demo-data";
+import { getKarnatakaDistrict, karnatakaDistricts } from "@/data/karnataka-districts";
 import { useApp } from "@/lib/app-state";
 
 export function LocationDialog({ trigger }: { trigger: ReactNode }) {
@@ -35,27 +42,34 @@ export function LocationDialog({ trigger }: { trigger: ReactNode }) {
   } = useApp();
   const [open, setOpen] = useState(false);
   const [draftDistrict, setDraftDistrict] = useState(districtId);
-  const [draftTaluk, setDraftTaluk] = useState(taluk);
-  const [draftArea, setDraftArea] = useState(area);
+  const [draftTaluk, setDraftTaluk] = useState(taluk ?? "");
+  const [draftArea, setDraftArea] = useState(area ?? "");
 
   const talukOptions = getDistrict(draftDistrict)?.taluks ?? [];
 
   const save = () => {
+    if (!getKarnatakaDistrict(draftDistrict)) {
+      toast.error(t("home.chooseArea"));
+      return;
+    }
     setLocation({ districtId: draftDistrict, taluk: draftTaluk, area: draftArea || draftTaluk });
     completeOnboarding();
     setOpen(false);
     toast.success(t("loc.detected"));
   };
 
-  const useMyLocation = () => {
-    setDraftDistrict("bengaluru-urban");
-    setDraftTaluk("Bengaluru South");
-    setDraftArea("Electronic City");
-    toast.info(`${t("loc.detected")} — ${t("common.demoBadge")}`);
-  };
-
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen) {
+          setDraftDistrict(districtId);
+          setDraftTaluk(taluk);
+          setDraftArea(area);
+        }
+        setOpen(nextOpen);
+      }}
+    >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
@@ -67,16 +81,6 @@ export function LocationDialog({ trigger }: { trigger: ReactNode }) {
         </DialogHeader>
 
         <div className="space-y-5">
-          <Button type="button" variant="secondary" className="w-full min-h-11" onClick={useMyLocation}>
-            <Crosshair className="size-4" aria-hidden="true" />
-            {t("loc.allow")}
-          </Button>
-          <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            {t("loc.or")}
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
           <div className="space-y-4">
             <p className="text-sm font-medium">{t("loc.manual")}</p>
             <div className="space-y-2">
@@ -85,18 +89,17 @@ export function LocationDialog({ trigger }: { trigger: ReactNode }) {
                 value={draftDistrict}
                 onValueChange={(v) => {
                   setDraftDistrict(v);
-                  const first = getDistrict(v)?.taluks[0] ?? "";
-                  setDraftTaluk(first);
-                  setDraftArea(first);
+                  setDraftTaluk("");
+                  setDraftArea("");
                 }}
               >
                 <SelectTrigger id="loc-district" className="min-h-11">
-                  <SelectValue />
+                  <SelectValue placeholder={t("home.chooseArea")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {districts.map((d) => (
+                  {karnatakaDistricts.map((d) => (
                     <SelectItem key={d.id} value={d.id}>
-                      {lang === "kn" ? d.nameKn : d.name}
+                      {lang === "kn" ? d.nameKn ?? d.name : d.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -107,7 +110,7 @@ export function LocationDialog({ trigger }: { trigger: ReactNode }) {
               <Label htmlFor="loc-taluk">{t("common.taluk")}</Label>
               <Select value={draftTaluk} onValueChange={setDraftTaluk}>
                 <SelectTrigger id="loc-taluk" className="min-h-11">
-                  <SelectValue />
+                  <SelectValue placeholder={t("common.select")} />
                 </SelectTrigger>
                 <SelectContent>
                   {talukOptions.map((tk) => (

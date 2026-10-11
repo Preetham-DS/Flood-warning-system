@@ -14,7 +14,10 @@ type Dict = Record<string, [string, string]>;
 const dict: Dict = {
   // brand + nav
   "app.name": ["Karnataka Flood Watch", "ಕರ್ನಾಟಕ ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆ"],
-  "app.tagline": ["AI flood early warning & community response", "ಎಐ ಪ್ರವಾಹ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಸಮುದಾಯ ಪ್ರತಿಕ್ರಿಯೆ"],
+  "app.tagline": [
+    "AI flood early warning & community response",
+    "ಎಐ ಪ್ರವಾಹ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಸಮುದಾಯ ಪ್ರತಿಕ್ರಿಯೆ",
+  ],
   "nav.home": ["Home", "ಮುಖಪುಟ"],
   "nav.map": ["Risk Map", "ಅಪಾಯ ನಕ್ಷೆ"],
   "nav.predictions": ["Predictions", "ಮುನ್ಸೂಚನೆ"],
@@ -50,6 +53,7 @@ const dict: Dict = {
   "common.district": ["District", "ಜಿಲ್ಲೆ"],
   "common.taluk": ["Taluk", "ತಾಲೂಕು"],
   "common.village": ["Village / Area", "ಗ್ರಾಮ / ಪ್ರದೇಶ"],
+  "common.source": ["Source", "ಮೂಲ"],
   "common.karnataka": ["Karnataka", "ಕರ್ನಾಟಕ"],
   "common.back": ["Back", "ಹಿಂದೆ"],
 
@@ -79,9 +83,18 @@ const dict: Dict = {
   "home.title": ["Am I safe?", "ನಾನು ಸುರಕ್ಷಿತವಾಗಿದ್ದೇನೆಯೇ?"],
   "home.yourLocation": ["Your location", "ನಿಮ್ಮ ಸ್ಥಳ"],
   "home.currentRisk": ["CURRENT FLOOD RISK", "ಪ್ರಸ್ತುತ ಪ್ರವಾಹ ಅಪಾಯ"],
-  "home.risingNext3": ["Risk increasing over the next 3 hours", "ಮುಂದಿನ 3 ಗಂಟೆಗಳಲ್ಲಿ ಅಪಾಯ ಹೆಚ್ಚಾಗುತ್ತಿದೆ"],
-  "home.stableNext3": ["Risk is steady over the next 3 hours", "ಮುಂದಿನ 3 ಗಂಟೆಗಳಲ್ಲಿ ಅಪಾಯ ಸ್ಥಿರವಾಗಿದೆ"],
-  "home.fallingNext3": ["Risk easing over the next 3 hours", "ಮುಂದಿನ 3 ಗಂಟೆಗಳಲ್ಲಿ ಅಪಾಯ ಕಡಿಮೆಯಾಗುತ್ತಿದೆ"],
+  "home.risingNext3": [
+    "Risk increasing over the next 3 hours",
+    "ಮುಂದಿನ 3 ಗಂಟೆಗಳಲ್ಲಿ ಅಪಾಯ ಹೆಚ್ಚಾಗುತ್ತಿದೆ",
+  ],
+  "home.stableNext3": [
+    "Risk is steady over the next 3 hours",
+    "ಮುಂದಿನ 3 ಗಂಟೆಗಳಲ್ಲಿ ಅಪಾಯ ಸ್ಥಿರವಾಗಿದೆ",
+  ],
+  "home.fallingNext3": [
+    "Risk easing over the next 3 hours",
+    "ಮುಂದಿನ 3 ಗಂಟೆಗಳಲ್ಲಿ ಅಪಾಯ ಕಡಿಮೆಯಾಗುತ್ತಿದೆ",
+  ],
   "home.keyConditions": ["Key conditions in your area", "ನಿಮ್ಮ ಪ್ರದೇಶದ ಮುಖ್ಯ ಸ್ಥಿತಿಗಳು"],
   "home.whatToDo": ["What should you do?", "ನೀವು ಏನು ಮಾಡಬೇಕು?"],
   "home.mapTitle": ["Flood risk across Karnataka", "ಕರ್ನಾಟಕದಾದ್ಯಂತ ಪ್ರವಾಹ ಅಪಾಯ"],
@@ -113,23 +126,47 @@ const dict: Dict = {
   ],
 
   // map page
-  "map.title": ["Karnataka Risk Map", "ಕರ್ನಾಟಕ ಅಪಾಯ ನಕ್ಷೆ"],
-  "map.subtitle": ["District-level flood risk with rivers and monitored locations.", "ನದಿಗಳು ಮತ್ತು ಗಮನಿಸಿದ ಸ್ಥಳಗಳ ಸಹಿತ ಜಿಲ್ಲಾ ಮಟ್ಟದ ಪ್ರವಾಹ ಅಪಾಯ."],
+  "map.title": ["Karnataka District Map", "ಕರ್ನಾಟಕ ಜಿಲ್ಲಾ ನಕ್ಷೆ"],
+  "map.subtitle": [
+    "Explore Karnataka's district boundaries and select a district. Verified risk and environmental data are not connected yet.",
+    "ಕರ್ನಾಟಕದ ಜಿಲ್ಲೆಗಳ ಗಡಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಪರಿಶೀಲಿಸಿದ ಅಪಾಯ ಮತ್ತು ಪರಿಸರದ ಮಾಹಿತಿ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+  ],
+  "map.verifiedDataUnavailable": [
+    "Verified risk and environmental data are not connected yet.",
+    "ಪರಿಶೀಲಿಸಿದ ಅಪಾಯ ಮತ್ತು ಪರಿಸರದ ಮಾಹಿತಿ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+  ],
   "map.legend": ["Risk legend", "ಅಪಾಯ ಸೂಚಿ"],
   "map.selectPrompt": ["Select a district on the map", "ನಕ್ಷೆಯಲ್ಲಿ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ"],
-  "map.selectHelp": ["Details for the chosen area will appear here.", "ಆಯ್ದ ಪ್ರದೇಶದ ವಿವರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ."],
+  "map.selectHelp": [
+    "Details for the chosen area will appear here.",
+    "ಆಯ್ದ ಪ್ರದೇಶದ ವಿವರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+  ],
   "map.riverLayer": ["Rivers", "ನದಿಗಳು"],
   "map.setAsMyArea": ["Set as my area", "ನನ್ನ ಪ್ರದೇಶವಾಗಿ ಹೊಂದಿಸಿ"],
   "map.expectedWindow": ["Expected risk window", "ನಿರೀಕ್ಷಿತ ಅಪಾಯದ ಅವಧಿ"],
-  "map.districts": ["Districts monitored", "ಗಮನಿಸಲಾದ ಜಿಲ್ಲೆಗಳು"],
+  "map.districts": ["Districts", "ಜಿಲ್ಲೆಗಳು"],
 
   // predictions
-  "pred.title": ["AI Flood Prediction", "ಎಐ ಪ್ರವಾಹ ಮುನ್ಸೂಚನೆ"],
+  "pred.title": ["Flood Predictions", "ಪ್ರವಾಹದ ಮುನ್ಸೂಚನೆಗಳು"],
+  "pred.chooseDistrict": [
+    "Choose a district to continue.",
+    "ಮುಂದುವರಿಯಲು ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  ],
+  "pred.verifiedUnavailable": [
+    "Verified predictions are not available yet.",
+    "ಪರಿಶೀಲಿಸಿದ ಮುನ್ಸೂಚನೆಗಳು ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.",
+  ],
   "pred.window": ["Prediction window", "ಮುನ್ಸೂಚನೆ ಅವಧಿ"],
   "pred.next24": ["Next 24 hours", "ಮುಂದಿನ 24 ಗಂಟೆ"],
-  "pred.chartTitle": ["Predicted flood probability over time", "ಕಾಲಕ್ರಮದಲ್ಲಿ ಊಹಿಸಲಾದ ಪ್ರವಾಹ ಸಾಧ್ಯತೆ"],
+  "pred.chartTitle": [
+    "Predicted flood probability over time",
+    "ಕಾಲಕ್ರಮದಲ್ಲಿ ಊಹಿಸಲಾದ ಪ್ರವಾಹ ಸಾಧ್ಯತೆ",
+  ],
   "pred.factors": ["Factors influencing this prediction", "ಈ ಮುನ್ಸೂಚನೆಗೆ ಕಾರಣವಾದ ಅಂಶಗಳು"],
-  "pred.factorsHelp": ["Demonstration values. Real model outputs will replace these.", "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಮೌಲ್ಯಗಳು. ನಿಜವಾದ ಮಾದರಿಯ ಫಲಿತಾಂಶಗಳು ಇವನ್ನು ಬದಲಾಯಿಸುತ್ತವೆ."],
+  "pred.factorsHelp": [
+    "Demonstration values. Real model outputs will replace these.",
+    "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಮೌಲ್ಯಗಳು. ನಿಜವಾದ ಮಾದರಿಯ ಫಲಿತಾಂಶಗಳು ಇವನ್ನು ಬದಲಾಯಿಸುತ್ತವೆ.",
+  ],
   "pred.explanation": ["Prediction explanation", "ಮುನ್ಸೂಚನೆಯ ವಿವರಣೆ"],
   "pred.confidence": ["Model confidence", "ಮಾದರಿಯ ವಿಶ್ವಾಸ"],
   "pred.influence": ["influence", "ಪ್ರಭಾವ"],
@@ -151,6 +188,18 @@ const dict: Dict = {
 
   // alerts
   "alerts.title": ["Warning Centre", "ಎಚ್ಚರಿಕೆ ಕೇಂದ್ರ"],
+  "alerts.verifiedUnavailable": [
+    "Verified alerts are not connected yet.",
+    "ಪರಿಶೀಲಿತ ಎಚ್ಚರಿಕೆಗಳು ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+  ],
+  "alerts.noRiskInference": [
+    "The absence of an alert here does not mean there is no flood risk in your area.",
+    "ಇಲ್ಲಿ ಎಚ್ಚರಿಕೆ ಇಲ್ಲದಿರುವುದರಿಂದ ನಿಮ್ಮ ಪ್ರದೇಶದಲ್ಲಿ ಪ್ರವಾಹದ ಅಪಾಯವಿಲ್ಲ ಎಂದರ್ಥವಲ್ಲ.",
+  ],
+  "alerts.checkAuthorities": [
+    "For current warnings, follow updates from your official local authorities.",
+    "ಪ್ರಸ್ತುತ ಎಚ್ಚರಿಕೆಗಳಿಗಾಗಿ, ನಿಮ್ಮ ಸ್ಥಳೀಯ ಅಧಿಕೃತ ಅಧಿಕಾರಿಗಳ ಮಾಹಿತಿಯನ್ನು ಅನುಸರಿಸಿ.",
+  ],
   "alerts.active": ["Active alerts", "ಸಕ್ರಿಯ ಎಚ್ಚರಿಕೆಗಳು"],
   "alerts.history": ["Alert history", "ಎಚ್ಚರಿಕೆ ಇತಿಹಾಸ"],
   "alerts.all": ["All", "ಎಲ್ಲ"],
@@ -165,7 +214,10 @@ const dict: Dict = {
   "sev.ADVISORY": ["ADVISORY", "ಸೂಚನೆ"],
   "sev.WARNING": ["WARNING", "ಎಚ್ಚರಿಕೆ"],
   "sev.CRITICAL": ["CRITICAL", "ತೀವ್ರ ಎಚ್ಚರಿಕೆ"],
-  "sev.body.ADVISORY": ["Flood risk is increasing. Stay informed.", "ಪ್ರವಾಹದ ಅಪಾಯ ಹೆಚ್ಚಾಗುತ್ತಿದೆ. ಮಾಹಿತಿ ಪಡೆಯುತ್ತಿರಿ."],
+  "sev.body.ADVISORY": [
+    "Flood risk is increasing. Stay informed.",
+    "ಪ್ರವಾಹದ ಅಪಾಯ ಹೆಚ್ಚಾಗುತ್ತಿದೆ. ಮಾಹಿತಿ ಪಡೆಯುತ್ತಿರಿ.",
+  ],
   "sev.body.WARNING": [
     "High flood probability detected. Avoid low-lying areas and prepare for possible evacuation.",
     "ಹೆಚ್ಚಿನ ಪ್ರವಾಹ ಸಾಧ್ಯತೆ ಪತ್ತೆಯಾಗಿದೆ. ತಗ್ಗು ಪ್ರದೇಶಗಳನ್ನು ತಪ್ಪಿಸಿ ಮತ್ತು ಸ್ಥಳಾಂತರಕ್ಕೆ ಸಿದ್ಧರಾಗಿರಿ.",
@@ -174,19 +226,40 @@ const dict: Dict = {
     "Immediate flood danger detected. Move to a safer location and follow official emergency instructions.",
     "ತಕ್ಷಣದ ಪ್ರವಾಹ ಅಪಾಯ ಪತ್ತೆಯಾಗಿದೆ. ಸುರಕ್ಷಿತ ಸ್ಥಳಕ್ಕೆ ತೆರಳಿ ಮತ್ತು ಅಧಿಕೃತ ತುರ್ತು ಸೂಚನೆಗಳನ್ನು ಅನುಸರಿಸಿ.",
   ],
-  "reason.extremeRain": ["Extreme rainfall with river water above danger mark", "ಅತಿಯಾದ ಮಳೆ ಮತ್ತು ಅಪಾಯ ಮಟ್ಟ ಮೀರಿದ ನದಿ ನೀರು"],
-  "reason.risingWater": ["Continuous rainfall and rapidly rising water level", "ನಿರಂತರ ಮಳೆ ಮತ್ತು ವೇಗವಾಗಿ ಏರುತ್ತಿರುವ ನೀರಿನ ಮಟ್ಟ"],
-  "reason.reservoir": ["Reservoir outflow combined with heavy local rainfall", "ಜಲಾಶಯದ ನೀರು ಬಿಡುಗಡೆ ಮತ್ತು ಸ್ಥಳೀಯ ಭಾರೀ ಮಳೆ"],
-  "reason.drainage": ["Saturated ground and slow storm-water drainage", "ತೇವಗೊಂಡ ಭೂಮಿ ಮತ್ತು ನಿಧಾನ ಮಳೆನೀರು ಹರಿವು"],
-  "reason.soil": ["High soil moisture after prolonged rain", "ದೀರ್ಘಕಾಲದ ಮಳೆಯ ನಂತರ ಹೆಚ್ಚಿನ ಮಣ್ಣಿನ ತೇವಾಂಶ"],
-  "reason.landslide": ["Hill-slope runoff and landslide-prone terrain", "ಬೆಟ್ಟದ ಇಳಿಜಾರಿನ ನೀರು ಮತ್ತು ಭೂಕುಸಿತ ಸಾಧ್ಯತೆಯ ಪ್ರದೇಶ"],
+  "reason.extremeRain": [
+    "Extreme rainfall with river water above danger mark",
+    "ಅತಿಯಾದ ಮಳೆ ಮತ್ತು ಅಪಾಯ ಮಟ್ಟ ಮೀರಿದ ನದಿ ನೀರು",
+  ],
+  "reason.risingWater": [
+    "Continuous rainfall and rapidly rising water level",
+    "ನಿರಂತರ ಮಳೆ ಮತ್ತು ವೇಗವಾಗಿ ಏರುತ್ತಿರುವ ನೀರಿನ ಮಟ್ಟ",
+  ],
+  "reason.reservoir": [
+    "Reservoir outflow combined with heavy local rainfall",
+    "ಜಲಾಶಯದ ನೀರು ಬಿಡುಗಡೆ ಮತ್ತು ಸ್ಥಳೀಯ ಭಾರೀ ಮಳೆ",
+  ],
+  "reason.drainage": [
+    "Saturated ground and slow storm-water drainage",
+    "ತೇವಗೊಂಡ ಭೂಮಿ ಮತ್ತು ನಿಧಾನ ಮಳೆನೀರು ಹರಿವು",
+  ],
+  "reason.soil": [
+    "High soil moisture after prolonged rain",
+    "ದೀರ್ಘಕಾಲದ ಮಳೆಯ ನಂತರ ಹೆಚ್ಚಿನ ಮಣ್ಣಿನ ತೇವಾಂಶ",
+  ],
+  "reason.landslide": [
+    "Hill-slope runoff and landslide-prone terrain",
+    "ಬೆಟ್ಟದ ಇಳಿಜಾರಿನ ನೀರು ಮತ್ತು ಭೂಕುಸಿತ ಸಾಧ್ಯತೆಯ ಪ್ರದೇಶ",
+  ],
 
   // notifications
   "notif.title": ["Notifications", "ಅಧಿಸೂಚನೆಗಳು"],
   "notif.markAll": ["Mark all as read", "ಎಲ್ಲವನ್ನೂ ಓದಿದಂತೆ ಗುರುತಿಸಿ"],
   "notif.markRead": ["Mark as read", "ಓದಿದಂತೆ ಗುರುತಿಸಿ"],
   "notif.viewAlert": ["View alert details", "ಎಚ್ಚರಿಕೆ ವಿವರ ನೋಡಿ"],
-  "notif.empty": ["You have no notifications.", "ನಿಮಗೆ ಯಾವುದೇ ಅಧಿಸೂಚನೆ ಇಲ್ಲ."],
+  "notif.empty": [
+    "Verified notifications are not connected yet. This does not mean there is no flood risk in your area.",
+    "ಪರಿಶೀಲಿಸಿದ ಅಧಿಸೂಚನೆಗಳು ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ಇದರಿಂದ ನಿಮ್ಮ ಪ್ರದೇಶದಲ್ಲಿ ಪ್ರವಾಹದ ಅಪಾಯವಿಲ್ಲ ಎಂದರ್ಥವಲ್ಲ.",
+  ],
   "notif.unread": ["unread", "ಓದದಿರುವ"],
   "notif.open": ["Open notifications", "ಅಧಿಸೂಚನೆಗಳನ್ನು ತೆರೆಯಿರಿ"],
   "notif.criticalTitle": ["CRITICAL FLOOD WARNING", "ತೀವ್ರ ಪ್ರವಾಹದ ಎಚ್ಚರಿಕೆ"],
@@ -206,7 +279,10 @@ const dict: Dict = {
   ],
   "notif.expected": ["Expected", "ನಿರೀಕ್ಷೆ"],
   "notif.simulate": ["Simulate a warning for my area", "ನನ್ನ ಪ್ರದೇಶಕ್ಕೆ ಎಚ್ಚರಿಕೆ ಪ್ರಾತ್ಯಕ್ಷಿಕೆ"],
-  "notif.simulated": ["A simulated warning was sent to your notifications.", "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಎಚ್ಚರಿಕೆಯನ್ನು ನಿಮ್ಮ ಅಧಿಸೂಚನೆಗಳಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ."],
+  "notif.simulated": [
+    "A simulated warning was sent to your notifications.",
+    "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಎಚ್ಚರಿಕೆಯನ್ನು ನಿಮ್ಮ ಅಧಿಸೂಚನೆಗಳಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+  ],
 
   // location / preferences
   "loc.title": ["Set your location", "ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಹೊಂದಿಸಿ"],
@@ -215,7 +291,10 @@ const dict: Dict = {
   "loc.or": ["or", "ಅಥವಾ"],
   "loc.detected": ["Location selected for this demo", "ಈ ಪ್ರಾತ್ಯಕ್ಷಿಕೆಗೆ ಸ್ಥಳ ಆಯ್ಕೆಯಾಗಿದೆ"],
   "loc.enableAlerts": ["Enable flood alerts", "ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ"],
-  "loc.alertsOn": ["Flood alerts are enabled for your area.", "ನಿಮ್ಮ ಪ್ರದೇಶಕ್ಕೆ ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ."],
+  "loc.alertsOn": [
+    "Flood alerts are enabled for your area.",
+    "ನಿಮ್ಮ ಪ್ರದೇಶಕ್ಕೆ ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ.",
+  ],
   "loc.alertsOff": ["Flood alerts are turned off.", "ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆಗಳು ಆಫ್ ಆಗಿವೆ."],
   "loc.alertLevel": ["Notify me from this level", "ಈ ಮಟ್ಟದಿಂದ ನನಗೆ ತಿಳಿಸಿ"],
   "prefs.title": ["Preferences", "ಆದ್ಯತೆಗಳು"],
@@ -233,18 +312,86 @@ const dict: Dict = {
   "area.activeAlerts": ["Active alerts for this area", "ಈ ಪ್ರದೇಶಕ್ಕೆ ಸಕ್ರಿಯ ಎಚ್ಚರಿಕೆಗಳು"],
   "area.noAlerts": ["No active alerts for this area.", "ಈ ಪ್ರದೇಶಕ್ಕೆ ಸಕ್ರಿಯ ಎಚ್ಚರಿಕೆ ಇಲ್ಲ."],
   "area.change": ["Change my area", "ನನ್ನ ಪ್ರದೇಶ ಬದಲಾಯಿಸಿ"],
+  "area.verifiedDataUnavailable": [
+    "Verified local risk, readings, alerts, and nearby safety information are not connected yet.",
+    "ಪರಿಶೀಲಿಸಿದ ಸ್ಥಳೀಯ ಅಪಾಯ ಮಾಹಿತಿ, ಪರಿಸರದ ಮಾಪನಗಳು, ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಸಮೀಪದ ಸುರಕ್ಷತಾ ಮಾಹಿತಿ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+  ],
+  "area.environmentTitle": ["Environmental readings", "ಪರಿಸರದ ಮಾಪನಗಳು"],
+  "area.environmentDisclaimer": [
+    "These readings alone do not establish flood risk. Verified risk, alerts, and local safety information are not connected.",
+    "ಈ ಮಾಪನಗಳು ಮಾತ್ರ ಪ್ರವಾಹದ ಅಪಾಯವನ್ನು ನಿರ್ಧರಿಸುವುದಿಲ್ಲ. ಪರಿಶೀಲಿಸಿದ ಅಪಾಯ, ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಸ್ಥಳೀಯ ಸುರಕ್ಷತಾ ಮಾಹಿತಿ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+  ],
+  "area.precipitation": ["Precipitation (previous hour)", "ಮಳೆ (ಹಿಂದಿನ ಗಂಟೆ)"],
+  "area.riverLevel": ["River level", "ನದಿಯ ಮಟ್ಟ"],
+  "area.loadingReadings": ["Loading readings…", "ಮಾಪನಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…"],
+  "area.loadError": [
+    "Environmental readings could not be loaded. Check the backend connection and try again.",
+    "ಪರಿಸರದ ಮಾಪನಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಬ್ಯಾಕೆಂಡ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  ],
+  "area.retryReadings": ["Retry", "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"],
+  "area.modelEstimate": ["Weather-model estimate, not a station observation.", "ಹವಾಮಾನ ಮಾದರಿಯ ಅಂದಾಜು; ಇದು ಕೇಂದ್ರದ ವೀಕ್ಷಣೆಯಲ್ಲ."],
+  "area.pointDisclaimer": [
+    "This represents one point on approximate district geometry, not district-wide rainfall.",
+    "ಇದು ಅಂದಾಜು ಜಿಲ್ಲಾ ಗಡಿಯಲ್ಲಿನ ಒಂದು ಬಿಂದುವಿನ ಮಾಹಿತಿ ಮಾತ್ರ; ಜಿಲ್ಲೆಯಾದ್ಯಂತದ ಮಳೆಯಲ್ಲ.",
+  ],
+  "area.validTime": ["Valid time", "ಮಾನ್ಯ ಸಮಯ"],
+  "area.retrievedTime": ["Retrieved", "ಪಡೆದ ಸಮಯ"],
+  "area.statusAvailable": ["Recently updated", "ಇತ್ತೀಚೆಗೆ ನವೀಕರಿಸಲಾಗಿದೆ"],
+  "area.statusStale": ["Stale / freshness unverified", "ಹಳೆಯದು / ತಾಜಾತನ ಪರಿಶೀಲಿಸಿಲ್ಲ"],
+  "area.statusUnavailable": ["Unavailable", "ಲಭ್ಯವಿಲ್ಲ"],
+  "area.statusUnverified": ["Unverified", "ಪರಿಶೀಲಿಸದ ಮಾಹಿತಿ"],
+  "area.statusError": ["Provider error", "ಮೂಲದ ದೋಷ"],
+  "area.noStation": [
+    "No verified CWC station was found for this district. This does not indicate local risk.",
+    "ಈ ಜಿಲ್ಲೆಗೆ ಪರಿಶೀಲಿಸಿದ CWC ಕೇಂದ್ರ ಕಂಡುಬಂದಿಲ್ಲ. ಇದರಿಂದ ಸ್ಥಳೀಯ ಅಪಾಯದ ಬಗ್ಗೆ ಯಾವುದೇ ನಿರ್ಧಾರವಾಗುವುದಿಲ್ಲ.",
+  ],
+  "area.timeZoneUnknown": ["timezone unknown", "ಕಾಲವಲಯ ತಿಳಿದಿಲ್ಲ"],
+  "area.riverUnverified": [
+    "A CWC station was found, but its timestamp has no timezone. The level is withheld because its age cannot be verified.",
+    "CWC ಕೇಂದ್ರ ಕಂಡುಬಂದಿದೆ, ಆದರೆ ಅದರ ಸಮಯಮುದ್ರೆಯಲ್ಲಿ ಕಾಲವಲಯವಿಲ್ಲ. ಅದರ ವಯಸ್ಸನ್ನು ಪರಿಶೀಲಿಸಲಾಗದ ಕಾರಣ ನೀರಿನ ಮಟ್ಟವನ್ನು ತೋರಿಸಲಾಗಿಲ್ಲ.",
+  ],
+  "area.providerError": [
+    "The provider could not be checked. No reading is shown.",
+    "ಮಾಹಿತಿ ಮೂಲವನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಯಾವುದೇ ಮಾಪನ ತೋರಿಸಲಾಗಿಲ್ಲ.",
+  ],
+  "area.pointMethod": [
+    "Representative point from low-resolution OpenStreetMap-derived district geometry.",
+    "ಕಡಿಮೆ ವಿವರದ OpenStreetMap ಆಧಾರಿತ ಜಿಲ್ಲಾ ಗಡಿಯಿಂದ ಪಡೆದ ಪ್ರತಿನಿಧಿ ಬಿಂದು.",
+  ],
+  "area.provisionalPointCrosswalk": [
+    "This district uses a provisional source-name crosswalk; its geography is not confirmed as equivalent.",
+    "ಈ ಜಿಲ್ಲೆಗೆ ತಾತ್ಕಾಲಿಕ ಮೂಲ-ಹೆಸರಿನ ಹೊಂದಾಣಿಕೆ ಬಳಸಲಾಗಿದೆ; ಭೌಗೋಳಿಕ ಸಮಾನತೆ ದೃಢಪಟ್ಟಿಲ್ಲ.",
+  ],
 
   // community
   "com.title": ["Community Reports", "ಸಮುದಾಯ ವರದಿಗಳು"],
-  "com.subtitle": ["Local information from citizens helps everyone respond faster.", "ನಾಗರಿಕರಿಂದ ಬರುವ ಸ್ಥಳೀಯ ಮಾಹಿತಿ ಎಲ್ಲರಿಗೂ ವೇಗವಾಗಿ ಸ್ಪಂದಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ."],
+  "com.subtitle": [
+    "Share a local observation for this browser session.",
+    "ಈ ಬ್ರೌಸರ್ ಅವಧಿಗಾಗಿ ಸ್ಥಳೀಯ ಗಮನಿಕೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ.",
+  ],
+  "com.sessionNotice": [
+    "Submissions are kept only in this browser session. They are not sent to authorities or responders, and they are not independently verified.",
+    "ಸಲ್ಲಿಕೆಗಳನ್ನು ಈ ಬ್ರೌಸರ್ ಅವಧಿಯಲ್ಲಿ ಮಾತ್ರ ಇರಿಸಲಾಗುತ್ತದೆ. ಅವುಗಳನ್ನು ಅಧಿಕಾರಿಗಳಿಗೆ ಅಥವಾ ಪ್ರತಿಕ್ರಿಯಾಕಾರರಿಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ ಮತ್ತು ಸ್ವತಂತ್ರವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುವುದಿಲ್ಲ.",
+  ],
   "com.report": ["Report an issue", "ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ"],
-  "com.feed": ["Community feed", "ಸಮುದಾಯ ಸುದ್ದಿ"],
+  "com.sessionFeed": ["Reports from this session", "ಈ ಅವಧಿಯ ವರದಿಗಳು"],
+  "com.noSessionReports": [
+    "Reports you submit during this session will appear here as unverified.",
+    "ಈ ಅವಧಿಯಲ್ಲಿ ನೀವು ಸಲ್ಲಿಸುವ ವರದಿಗಳು ಪರಿಶೀಲಿಸದವು ಎಂದು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+  ],
+  "com.sessionUnverified": ["Unverified session report", "ಪರಿಶೀಲಿಸದ ಅವಧಿಯ ವರದಿ"],
   "com.type": ["Issue type", "ಸಮಸ್ಯೆಯ ಬಗೆ"],
   "com.description": ["Description", "ವಿವರಣೆ"],
-  "com.descriptionPlaceholder": ["Describe what you are seeing…", "ನೀವು ನೋಡುತ್ತಿರುವುದನ್ನು ವಿವರಿಸಿ…"],
+  "com.descriptionPlaceholder": [
+    "Describe what you are seeing…",
+    "ನೀವು ನೋಡುತ್ತಿರುವುದನ್ನು ವಿವರಿಸಿ…",
+  ],
   "com.photo": ["Photo (optional)", "ಫೋಟೋ (ಐಚ್ಛಿಕ)"],
   "com.submit": ["Submit report", "ವರದಿ ಸಲ್ಲಿಸಿ"],
-  "com.submitted": ["Thank you. Your report has been added to the community feed.", "ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ವರದಿ ಸಮುದಾಯ ಸುದ್ದಿಗೆ ಸೇರಿಸಲಾಗಿದೆ."],
+  "com.submitted": [
+    "Your report is kept only in this browser session; it was not sent to authorities or responders.",
+    "ನಿಮ್ಮ ವರದಿಯನ್ನು ಈ ಬ್ರೌಸರ್ ಅವಧಿಯಲ್ಲಿ ಮಾತ್ರ ಇರಿಸಲಾಗಿದೆ; ಅದನ್ನು ಅಧಿಕಾರಿಗಳಿಗೆ ಅಥವಾ ಪ್ರತಿಕ್ರಿಯಾಕಾರರಿಗೆ ಕಳುಹಿಸಲಾಗಿಲ್ಲ.",
+  ],
   "com.confirm": ["Confirm report", "ವರದಿ ದೃಢಪಡಿಸಿ"],
   "com.confirmed": ["You confirmed this report", "ನೀವು ಈ ವರದಿಯನ್ನು ದೃಢಪಡಿಸಿದ್ದೀರಿ"],
   "com.peopleConfirmed": ["people confirmed this report", "ಜನರು ಈ ವರದಿಯನ್ನು ದೃಢಪಡಿಸಿದ್ದಾರೆ"],
@@ -263,8 +410,16 @@ const dict: Dict = {
 
   // emergency
   "em.title": ["Emergency Help", "ತುರ್ತು ಸಹಾಯ"],
+  "em.localInfoTitle": ["Local emergency information", "ಸ್ಥಳೀಯ ತುರ್ತು ಮಾಹಿತಿ"],
+  "em.localInfoUnavailable": [
+    "Verified local emergency contacts and safe locations are not connected yet.",
+    "ಪರಿಶೀಲಿಸಿದ ಸ್ಥಳೀಯ ತುರ್ತು ಸಂಪರ್ಕಗಳು ಮತ್ತು ಸುರಕ್ಷಿತ ಸ್ಥಳಗಳು ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+  ],
   "em.contacts": ["Emergency contacts", "ತುರ್ತು ಸಂಪರ್ಕಗಳು"],
-  "em.demoNumber": ["Demonstration number — not a working line", "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಸಂಖ್ಯೆ — ಕಾರ್ಯನಿರತ ಸಂಖ್ಯೆ ಅಲ್ಲ"],
+  "em.demoNumber": [
+    "Demonstration number — not a working line",
+    "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಸಂಖ್ಯೆ — ಕಾರ್ಯನಿರತ ಸಂಖ್ಯೆ ಅಲ್ಲ",
+  ],
   "em.stateControlRoom": ["State disaster control room", "ರಾಜ್ಯ ವಿಪತ್ತು ನಿಯಂತ್ರಣ ಕೊಠಡಿ"],
   "em.districtControlRoom": ["District control room", "ಜಿಲ್ಲಾ ನಿಯಂತ್ರಣ ಕೊಠಡಿ"],
   "em.disasterResponse": ["Disaster response team", "ವಿಪತ್ತು ಸ್ಪಂದನಾ ತಂಡ"],
@@ -302,9 +457,16 @@ const dict: Dict = {
 
   // insights
   "ins.title": ["Insights", "ಮಾಹಿತಿ ವಿಶ್ಲೇಷಣೆ"],
+  "ins.verifiedUnavailable": [
+    "Verified historical and environmental data are not connected yet.",
+    "ಪರಿಶೀಲಿಸಿದ ಐತಿಹಾಸಿಕ ಮತ್ತು ಪರಿಸರದ ಮಾಹಿತಿ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+  ],
   "ins.rainfallTrend": ["Rainfall trend (7 days)", "ಮಳೆಯ ಪ್ರವೃತ್ತಿ (7 ದಿನ)"],
   "ins.historical": ["Historical comparison", "ಹಿಂದಿನ ವರ್ಷಗಳ ಹೋಲಿಕೆ"],
-  "ins.historicalBody": ["Current rainfall is {n}% above the historical average for this week.", "ಈ ವಾರದ ಸರಾಸರಿಗಿಂತ ಪ್ರಸ್ತುತ ಮಳೆ {n}% ಹೆಚ್ಚಾಗಿದೆ."],
+  "ins.historicalBody": [
+    "Current rainfall is {n}% above the historical average for this week.",
+    "ಈ ವಾರದ ಸರಾಸರಿಗಿಂತ ಪ್ರಸ್ತುತ ಮಳೆ {n}% ಹೆಚ್ಚಾಗಿದೆ.",
+  ],
   "ins.districtCompare": ["District risk comparison", "ಜಿಲ್ಲಾವಾರು ಅಪಾಯ ಹೋಲಿಕೆ"],
   "ins.waterLevels": ["Water-level trend", "ನೀರಿನ ಮಟ್ಟದ ಪ್ರವೃತ್ತಿ"],
   "ins.seasonal": ["Seasonal patterns", "ಋತುಮಾನದ ಮಾದರಿಗಳು"],
@@ -316,36 +478,102 @@ const dict: Dict = {
   // about
   "about.title": ["About this system", "ಈ ವ್ಯವಸ್ಥೆಯ ಬಗ್ಗೆ"],
   "about.intro": [
-    "A proposed AI-driven flood early-warning and community response platform for Karnataka. This is a frontend prototype: all data shown is for demonstration.",
-    "ಕರ್ನಾಟಕಕ್ಕಾಗಿ ಪ್ರಸ್ತಾಪಿತ ಎಐ ಆಧಾರಿತ ಪ್ರವಾಹ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಸಮುದಾಯ ಪ್ರತಿಕ್ರಿಯೆ ವೇದಿಕೆ. ಇದು ಮುಂಭಾಗದ ಮಾದರಿ; ಇಲ್ಲಿನ ಎಲ್ಲಾ ಮಾಹಿತಿ ಪ್ರಾತ್ಯಕ್ಷಿಕೆಗಾಗಿ ಮಾತ್ರ.",
+    "This project explores how flood information could support preparedness and community response.",
+    "ಪ್ರವಾಹದ ಮಾಹಿತಿಯು ಸಿದ್ಧತೆ ಮತ್ತು ಸಮುದಾಯದ ಪ್ರತಿಕ್ರಿಯೆಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು ಎಂಬುದನ್ನು ಈ ಯೋಜನೆ ಪರಿಶೀಲಿಸುತ್ತದೆ.",
   ],
-  "about.workflow": ["How it works", "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ"],
-  "wf.collection": ["Data collection", "ಮಾಹಿತಿ ಸಂಗ್ರಹ"],
-  "wf.processing": ["Data processing", "ಮಾಹಿತಿ ಸಂಸ್ಕರಣೆ"],
-  "wf.prediction": ["AI/ML flood prediction", "ಎಐ ಪ್ರವಾಹ ಮುನ್ಸೂಚನೆ"],
-  "wf.assessment": ["Risk assessment", "ಅಪಾಯ ಮೌಲ್ಯಮಾಪನ"],
-  "wf.warning": ["Location-based warning", "ಸ್ಥಳ ಆಧಾರಿತ ಎಚ್ಚರಿಕೆ"],
-  "wf.response": ["Community response", "ಸಮುದಾಯ ಪ್ರತಿಕ್ರಿಯೆ"],
-  "about.sources": ["Data sources", "ಮಾಹಿತಿ ಮೂಲಗಳು"],
-  "src.rainfall": ["Rainfall data", "ಮಳೆ ಮಾಹಿತಿ"],
-  "src.weather": ["Weather forecast", "ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ"],
-  "src.water": ["Water-level data", "ನೀರಿನ ಮಟ್ಟದ ಮಾಹಿತಿ"],
-  "src.historical": ["Historical flood data", "ಹಿಂದಿನ ಪ್ರವಾಹ ಮಾಹಿತಿ"],
-  "src.terrain": ["Geographic / terrain data", "ಭೌಗೋಳಿಕ / ಭೂಪ್ರದೇಶ ಮಾಹಿತಿ"],
-  "src.community": ["Community reports", "ಸಮುದಾಯ ವರದಿಗಳು"],
-  "about.status": ["System status", "ವ್ಯವಸ್ಥೆಯ ಸ್ಥಿತಿ"],
+  "about.status": ["Current status", "ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ"],
+  "about.statusPrototype": ["This site is a prototype.", "ಈ ತಾಣವು ಒಂದು ಮಾದರಿ ಆವೃತ್ತಿಯಾಗಿದೆ."],
+  "about.statusLiveData": [
+    "Live data sources are not connected.",
+    "ನೈಜ ಡೇಟಾ ಮೂಲಗಳು ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+  ],
+  "about.statusWarnings": [
+    "It does not issue operational flood warnings.",
+    "ಇದು ಕಾರ್ಯಾಚರಣೆಯ ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ.",
+  ],
   "status.weather": ["Weather data", "ಹವಾಮಾನ ಮಾಹಿತಿ"],
   "status.rainfall": ["Rainfall data", "ಮಳೆ ಮಾಹಿತಿ"],
   "status.waterLevel": ["Water-level data", "ನೀರಿನ ಮಟ್ಟದ ಮಾಹಿತಿ"],
   "status.aiEngine": ["AI prediction engine", "ಎಐ ಮುನ್ಸೂಚನಾ ಎಂಜಿನ್"],
   "status.community": ["Community reporting", "ಸಮುದಾಯ ವರದಿ"],
-  "state.connected": ["Connected (demo)", "ಸಂಪರ್ಕಿತ (ಪ್ರಾತ್ಯಕ್ಷಿಕೆ)"],
-  "state.running": ["Running (demo)", "ಚಾಲನೆಯಲ್ಲಿದೆ (ಪ್ರಾತ್ಯಕ್ಷಿಕೆ)"],
+  "state.connected": ["Not connected (demo)", "ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ (ಪ್ರಾತ್ಯಕ್ಷಿಕೆ)"],
+  "state.running": ["Not running (demo)", "ಚಾಲನೆಯಲ್ಲಿಲ್ಲ (ಪ್ರಾತ್ಯಕ್ಷಿಕೆ)"],
   "state.available": ["Available", "ಲಭ್ಯವಿದೆ"],
   "about.disclaimer": [
     "This prototype does not use real-time data and must not be used for actual emergency decisions.",
     "ಈ ಮಾದರಿ ನೈಜ ಸಮಯದ ಮಾಹಿತಿಯನ್ನು ಬಳಸುವುದಿಲ್ಲ; ನಿಜವಾದ ತುರ್ತು ನಿರ್ಧಾರಗಳಿಗೆ ಬಳಸಬಾರದು.",
   ],
+
+  // home page redesign
+  "home.overviewTitle": ["Flood safety overview", "ಪ್ರವಾಹ ಸುರಕ್ಷತೆಯ ಅವಲೋಕನ"],
+  "home.overviewSubtitle": [
+    "Local conditions, community updates, and practical guidance for your area.",
+    "ಸ್ಥಳೀಯ ಪರಿಸ್ಥಿತಿಗಳು, ಸಮುದಾಯ ನವೀಕರಣಗಳು ಮತ್ತು ನಿಮ್ಮ ಪ್ರದೇಶಕ್ಕೆ ಪ್ರಾಯೋಗಿಕ ಮಾರ್ಗದರ್ಶನ.",
+  ],
+  "home.yourArea": ["YOUR AREA", "ನಿಮ್ಮ ಪ್ರದೇಶ"],
+  "home.selectYourDistrict": ["Select your district", "ನಿಮ್ಮ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ"],
+  "home.chooseDistrict": ["Choose a district", "ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ"],
+  "home.chooseArea": ["Choose area", "ಸ್ಥಳ ಆಯ್ಕೆ"],
+  "home.changeArea": ["Change area", "ಬದಲಾಯಿಸಿ"],
+  "home.liveInfoNotAvailable": ["Live flood information is not available yet", "ಲೈವ್ ಪ್ರವಾಹ ಮಾಹಿತಿ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ"],
+  "home.liveInfoNotice": [
+    "Verified weather, river readings, and risk updates will appear here when connected.",
+    "ಪರಿಶೀಲಿಸಿದ ಹವಾಮಾನ, ನದಿ ಮಟ್ಟ ಮತ್ತು ಅಪಾಯದ ನವೀಕರಣಗಳು ಸಂಪರ್ಕಗೊಂಡಾಗ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+  ],
+  "home.floodRisk": ["FLOOD RISK", "ಪ್ರವಾಹ ಅಪಾಯ"],
+  "home.notAvailable": ["Not available", "ಲಭ್ಯವಿಲ್ಲ"],
+  "home.noVerifiedRisk": ["No verified risk update", "ಯಾವುದೇ ಪರಿಶೀಲಿಸಿದ ಅಪಾಯ ನವೀಕರಣವಿಲ್ಲ"],
+  "home.rainfall": ["RAINFALL", "ಮಳೆ"],
+  "home.noReading": ["No reading", "ಮಾಪನವಿಲ್ಲ"],
+  "home.verifiedNotConnected": ["Verified data not connected", "ಪರಿಶೀಲಿಸಿದ ಡೇಟಾ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ"],
+  "home.riverLevel": ["RIVER LEVEL", "ನದಿಯ ಮಟ್ಟ"],
+  "home.communityUpdates": ["Community updates", "ಸಮುದಾಯ ನವೀಕರಣಗಳು"],
+  "home.communityBody": [
+    "Share a local concern such as rising water or a blocked drain so it can be reviewed and shared with the community.",
+    "ಹೆಚ್ಚುತ್ತಿರುವ ನೀರು ಅಥವಾ ಮುಚ್ಚಿಹೋದ ಚರಂಡಿಯಂತಹ ಸ್ಥಳೀಯ ಸಮಸ್ಯೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ, ಇದರಿಂದ ಅದನ್ನು ಪರಿಶೀಲಿಸಿ ಸಮುದಾಯದೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಬಹುದು.",
+  ],
+  "home.reportIssue": ["Report a local issue", "ಸ್ಥಳೀಯ ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ"],
+  "home.reportsFootnote": [
+    "Reports will be available when community sharing is connected.",
+    "ಸಮುದಾಯ ಹಂಚಿಕೆ ಸಂಪರ್ಕಗೊಂಡಾಗ ವರದಿಗಳು ಲಭ್ಯವಿರುತ್ತವೆ.",
+  ],
+  "home.beReady": ["Be ready before flooding", "ಪ್ರವಾಹಕ್ಕೆ ಮುನ್ನ ಸಿದ್ಧರಾಗಿರಿ"],
+  "home.beReadyBody": [
+    "Keep important documents protected, plan how your household will stay in touch, and follow instructions from local authorities.",
+    "ಪ್ರಮುಖ ದಾಖಲೆಗಳನ್ನು ರಕ್ಷಿಸಿ, ಕುಟುಂಬದ ಸದಸ್ಯರೊಂದಿಗೆ ಸಂಪರ್ಕದಲ್ಲಿರುವ ಯೋಜನೆಯನ್ನು ರೂಪಿಸಿ ಮತ್ತು ಸ್ಥಳೀಯ ಅಧಿಕಾರಿಗಳ ಸೂಚನೆಗಳನ್ನು ಪಾಲಿಸಿ.",
+  ],
+  "home.householdPlan": ["Household plan", "ಕುಟುಂಬ ಯೋಜನೆ"],
+  "home.officialUpdates": ["Official updates", "ಅಧಿಕೃತ ನವೀಕರಣಗಳು"],
+  "home.openSafetyGuide": ["Open safety guide", "ಸುರಕ್ಷತಾ ಮಾರ್ಗದರ್ಶಿ ತೆರೆಯಿರಿ"],
+  "home.dangerHeading": ["In immediate danger?", "ತಕ್ಷಣದ ಅಪಾಯದಲ್ಲಿದ್ದೀರಾ?"],
+  "home.dangerBody": [
+    "Contact your local emergency services and follow official evacuation instructions.",
+    "ನಿಮ್ಮ ಸ್ಥಳೀಯ ತುರ್ತು ಸೇವೆಗಳನ್ನು ಸಂಪರ್ಕಿಸಿ ಮತ್ತು ಅಧಿಕೃತ ಸ್ಥಳಾಂತರ ಸೂಚನೆಗಳನ್ನು ಪಾಲಿಸಿ.",
+  ],
+  "home.floodInfo": ["Flood information", "ಪ್ರವಾಹ ಮಾಹಿತಿ"],
+  "home.floodInfoSub": ["See information for your selected area.", "ನಿಮ್ಮ ಆಯ್ದ ಪ್ರದೇಶದ ಮಾಹಿತಿಯನ್ನು ನೋಡಿ."],
+  "home.currentFloodRiskInfo": ["CURRENT FLOOD-RISK INFORMATION", "ಪ್ರಸ್ತುತ ಪ್ರವಾಹ ಅಪಾಯದ ಮಾಹಿತಿ"],
+  "home.dataNotConnected": ["DATA NOT CONNECTED", "ಡೇಟಾ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ"],
+  "home.localRiskWillAppear": ["Local risk information will appear here", "ಸ್ಥಳೀಯ ಅಪಾಯದ ಮಾಹಿತಿ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ"],
+  "home.localRiskDisclaimer": [
+    "Only show this when validated data for this area is available.",
+    "ಈ ಪ್ರದೇಶದ ಪರಿಶೀಲಿಸಿದ ಡೇಟಾ ಲಭ್ಯವಿದ್ದಾಗ ಮಾತ್ರ ಇದನ್ನು ತೋರಿಸಲಾಗುತ್ತದೆ.",
+  ],
+  "home.quickAccess": ["Quick access", "ತ್ವರಿತ ಪ್ರವೇಶ"],
+  "home.areaUpdates": ["Area updates", "ಪ್ರದೇಶದ ನವೀಕರಣಗಳು"],
+  "home.seeAll": ["See all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ"],
+  "home.noVerifiedUpdates": ["No verified updates to show", "ತೋರಿಸಲು ಯಾವುದೇ ಪರಿಶೀಲಿಸಿದ ನವೀಕರಣಗಳಿಲ್ಲ"],
+  "home.updatesWillAppear": [
+    "Updates will appear when an official or reviewed source is connected.",
+    "ಅಧಿಕೃತ ಅಥವಾ ಪರಿಶೀಲಿಸಿದ ಮೂಲ ಸಂಪರ್ಕಗೊಂಡಾಗ ನವೀಕರಣಗಳು ಕಾಣಿಸುತ್ತವೆ.",
+  ],
+  "sidebar.areaNotSet": ["AREA NOT SET", "ಪ್ರದೇಶ ಆಯ್ಕೆಯಾಗಿಲ್ಲ"],
+  "sidebar.areaSet": ["AREA SET", "ಪ್ರದೇಶ ಆಯ್ಕೆಯಾಗಿದೆ"],
+  "sidebar.chooseDistrictNotice": [
+    "Choose a district to see local information.",
+    "ಸ್ಥಳೀಯ ಮಾಹಿತಿಯನ್ನು ನೋಡಲು ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  ],
+  "sidebar.dashboard": ["YOUR DASHBOARD", "ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್"],
 };
 
 export function translate(lang: Lang, key: string, vars?: Record<string, string | number>) {

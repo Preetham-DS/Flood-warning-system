@@ -409,7 +409,7 @@ export const karnatakaOutline: [number, number][] = [
   [77.82, 17.02],
   [77.78, 16.72],
   [77.76, 16.42],
-  [77.68, 16.10],
+  [77.68, 16.1],
   [77.62, 15.82],
 
   // East / Ballari–Kolar
@@ -422,14 +422,14 @@ export const karnatakaOutline: [number, number][] = [
   [78.58, 13.48],
   [78.48, 13.15],
   [78.28, 12.88],
-  [78.10, 12.62],
+  [78.1, 12.62],
   [77.92, 12.38],
 
   // Southeast / Tamil Nadu border
   [77.68, 12.12],
   [77.38, 11.88],
   [77.08, 11.72],
-  [76.78, 11.60],
+  [76.78, 11.6],
   [76.48, 11.58],
   [76.18, 11.66],
 
@@ -444,10 +444,10 @@ export const karnatakaOutline: [number, number][] = [
   // Southwest coast
   [74.66, 13.08],
   [74.54, 13.38],
-  [74.42, 13.70],
-  [74.30, 14.02],
+  [74.42, 13.7],
+  [74.3, 14.02],
   [74.18, 14.34],
-  [74.10, 14.62],
+  [74.1, 14.62],
 ];
 
 /** Major rivers, as simplified polylines of [lon,lat] points. */

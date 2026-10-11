@@ -1,72 +1,139 @@
+import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { districts, rivers, type District } from "@/data/karnataka";
+import { karnatakaDistricts, type KarnatakaDistrict } from "@/data/karnataka-districts";
 import { useApp } from "@/lib/app-state";
-import { riskCssVar, riskStyles } from "@/components/risk";
-import { geoMercator, geoPath } from "d3-geo";
-import karnatakaGeoJSON from "@/data/karnataka.json";
+import { geoMercator, geoPath, type GeoPermissibleObjects } from "d3-geo";
 
 const W = 420;
 const H = 500;
+const GEOJSON_URL = "/data/karnataka-district-boundaries.geojson";
 
-const projection = geoMercator().fitSize(
-  [W - 24, H - 24],
-  karnatakaGeoJSON as any,
-);
-
-const pathGenerator = geoPath(projection);
-
-const px = (lon: number) => projection([lon, 0])?.[0] ?? 0;
-const py = (lat: number) => projection([0, lat])?.[1] ?? 0;
-
-const toPoints = (pts: [number, number][]) =>
-  pts
-    .map(([lon, lat]) => {
-      const p = projection([lon, lat]);
-      return p ? `${p[0]},${p[1]}` : "";
-    })
-    .filter(Boolean)
-    .join(" ");
-
-const labelOffsets: Record<string, { x: number; y: number }> = {
-  // North
-  kalaburagi: { x: 0, y: -2 },
-  raichur: { x: 0, y: -2 },
-  belagavi: { x: 0, y: -2 },
-
-  // Central
-  chitradurga: { x: 0, y: -2 },
-  shivamogga: { x: -5, y: -10 },
-  chikkamagaluru: { x: 0, y: -4 },
-
-  // Southwest
-  udupi: { x: 0, y: -2 },
-  "dakshina-kannada": { x: -8, y: -2 },
-  kodagu: { x: 0, y: -4 },
-  hassan: { x: 8, y: -4 },
-  mysuru: { x: 0, y: -2 },
-
-  // Southeast
-  tumakuru: { x: -18, y: -6 },
-  "bengaluru-rural": { x: 20, y: -8 },
-  "bengaluru-urban": { x: 18, y: 8 },
-  kolar: { x: 14, y: -4 },
+type DistrictFeature = {
+  type: "Feature";
+  properties: { name: string; state?: string };
+  geometry:
+    | { type: "Polygon"; coordinates: number[][][] }
+    | { type: "MultiPolygon"; coordinates: number[][][][] };
 };
+
+type DistrictCollection = {
+  type: "FeatureCollection";
+  features: DistrictFeature[];
+};
+
+// Explicit source-name crosswalk. Bengaluru North -> Bengaluru Rural is
+// provisional for this map source and does not assert an official rename.
+const sourceNameToCatalogId: Record<string, string> = {
+  Bagalkote: "bagalkote",
+  Ballari: "ballari",
+  Belagavi: "belagavi",
+  "Bengaluru North": "bengaluru-rural",
+  "Bengaluru South": "bengaluru-south",
+  "Bengaluru Urban": "bengaluru-urban",
+  Bidar: "bidar",
+  Chamarajanagar: "chamarajanagar",
+  Chikkaballapura: "chikkaballapur",
+  Chikkamagaluru: "chikkamagaluru",
+  Chitradurga: "chitradurga",
+  Coorg: "kodagu",
+  "Dakshina Kannada": "dakshina-kannada",
+  Davanagere: "davanagere",
+  Dharwad: "dharwad",
+  Gadag: "gadag",
+  Hassan: "hassan",
+  Haveri: "haveri",
+  Kalaburagi: "kalaburagi",
+  Kolar: "kolar",
+  Koppal: "koppal",
+  Mandya: "mandya",
+  "Mysuru District": "mysuru",
+  Raichur: "raichur",
+  Shimoga: "shivamogga",
+  Tumakuru: "tumakuru",
+  Udupi: "udupi",
+  "Uttara Kannada": "uttara-kannada",
+  Vijayanagara: "vijayanagara",
+  Vijayapura: "vijayapura",
+  Yadgir: "yadgiri",
+};
+
+const catalogById = new Map(karnatakaDistricts.map((district) => [district.id, district]));
+const roundMapCoordinate = (value: number) => Number(value.toFixed(3));
+
+function normalizeRingWinding(rings: number[][][]) {
+  return rings.map((ring, index) => {
+    let signedArea = 0;
+    for (let point = 0; point < ring.length - 1; point += 1) {
+      const current = ring[point]!;
+      const next = ring[point + 1]!;
+      signedArea += current[0]! * next[1]! - next[0]! * current[1]!;
+    }
+
+    // D3's spherical path expects exterior rings clockwise and holes counterclockwise.
+    const wantsCounterClockwise = index > 0;
+    return (signedArea > 0) === wantsCounterClockwise ? ring : [...ring].reverse();
+  });
+}
+
+function normalizeForMap(collection: DistrictCollection): DistrictCollection {
+  return {
+    ...collection,
+    features: collection.features.map((feature) => ({
+      ...feature,
+      geometry:
+        feature.geometry.type === "Polygon"
+          ? {
+              ...feature.geometry,
+              coordinates: normalizeRingWinding(feature.geometry.coordinates),
+            }
+          : {
+              ...feature.geometry,
+              coordinates: feature.geometry.coordinates.map(normalizeRingWinding),
+            },
+    })),
+  };
+}
 
 export function KarnatakaMap({
   selectedId,
   onSelect,
-  showRivers = true,
+  ariaLabel,
   className,
-  compact = false,
 }: {
   selectedId?: string;
-  onSelect?: (d: District) => void;
-  showRivers?: boolean;
+  onSelect?: (district: KarnatakaDistrict) => void;
+  ariaLabel?: string;
   className?: string;
-  compact?: boolean;
 }) {
   const { lang, t } = useApp();
+  const [geoJSON, setGeoJSON] = useState<DistrictCollection | null>(null);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(GEOJSON_URL, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("District boundary data is unavailable");
+        return response.json() as Promise<DistrictCollection>;
+      })
+      .then((collection) => {
+        if (collection.type === "FeatureCollection" && Array.isArray(collection.features)) {
+          setGeoJSON(normalizeForMap(collection));
+        }
+      })
+      .catch(() => {
+        // Keep the neutral map empty if its public boundary asset cannot load.
+      });
+    return () => controller.abort();
+  }, []);
+
+  const projection = useMemo(
+    () =>
+      geoJSON
+        ? geoMercator().fitSize([W - 24, H - 24], geoJSON as unknown as GeoPermissibleObjects)
+        : null,
+    [geoJSON],
+  );
+  const pathGenerator = useMemo(() => (projection ? geoPath(projection).digits(3) : null), [projection]);
   return (
     <div
       className={cn(
@@ -78,127 +145,65 @@ export function KarnatakaMap({
         viewBox={`0 0 ${W} ${H}`}
         className="h-full w-full"
         role="group"
-        aria-label={t("home.mapTitle")}
+        aria-label={ariaLabel ?? t("home.mapTitle")}
       >
-        <path
-          d={pathGenerator(karnatakaGeoJSON as any) ?? ""}
-          fill="var(--map-land)"
-          stroke="var(--color-border)"
-          strokeWidth={2}
-        />
+        {geoJSON && projection && pathGenerator
+          ? geoJSON.features.map((feature, index) => {
+              const districtId = sourceNameToCatalogId[feature.properties.name];
+              const district = districtId ? catalogById.get(districtId) : undefined;
+              const selected = district?.id === selectedId;
+              const displayName = district
+                ? lang === "kn"
+                  ? district.nameKn ?? district.name
+                  : district.name
+                : feature.properties.name;
+              const featurePath = pathGenerator(feature as unknown as GeoPermissibleObjects) ?? "";
 
-        {showRivers
-          ? rivers.map((r) => (
-              <g key={r.name}>
-                <polyline
-                  points={toPoints(r.points)}
-                  fill="none"
-                  stroke="var(--map-water)"
-                  strokeWidth={2.5}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  opacity={0.65}
-                />
-
-                {!compact ? (
-                  <text
-                    x={(projection(r.points[0]!)?.[0] ?? 0) + 4}
-                    y={(projection(r.points[0]!)?.[1] ?? 0) - 6}
-                    className="fill-muted-foreground text-[8px] italic"
-                  >
-                    {lang === "kn" ? r.nameKn : r.name}
-                  </text>
-                ) : null}
-              </g>
-            ))
+              return (
+                <path
+                  key={`${feature.properties.name}-${index}`}
+                  d={featurePath}
+                  fill={selected ? "var(--color-primary)" : "var(--map-land)"}
+                  fillOpacity={selected ? 0.42 : 1}
+                  stroke={selected ? "var(--color-primary)" : "var(--color-border)"}
+                  strokeWidth={selected ? 1.5 : 0.8}
+                  role={district ? "button" : undefined}
+                  tabIndex={district ? 0 : undefined}
+                  aria-label={district ? `${displayName}, ${t("map.selectPrompt")}` : undefined}
+                  aria-pressed={district ? selected : undefined}
+                  className={district ? "cursor-pointer outline-none focus-visible:opacity-75" : undefined}
+                  onClick={district ? () => onSelect?.(district) : undefined}
+                  onKeyDown={
+                    district
+                      ? (event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onSelect?.(district);
+                          }
+                        }
+                      : undefined
+                  }
+                >
+                  <title>{displayName}</title>
+                </path>
+              );
+            })
           : null}
 
-        {districts.map((d) => {
-          const isSelected = d.id === selectedId;
-          const projected = projection([d.lon, d.lat]);
-
-          if (!projected) return null;
-
-          const cx = projected[0];
-          const cy = projected[1];
-          const r = compact ? 7 : 9;
-
-          return (
-            <g
-              key={d.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`${lang === "kn" ? d.nameKn : d.name}, ${t(
-                `risk.${d.risk}`,
-              )}, ${d.probability}%`}
-              aria-pressed={isSelected}
-              className="cursor-pointer outline-none focus-visible:opacity-80"
-              onClick={() => onSelect?.(d)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelect?.(d);
-                }
-              }}
-            >
-              {isSelected ? (
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={r + 7}
-                  fill={riskCssVar[d.risk]}
-                  opacity={0.22}
-                />
-              ) : null}
-
-              <circle
-                cx={cx}
-                cy={cy}
-                r={r}
-                fill={riskCssVar[d.risk]}
-                stroke={
-                  isSelected
-                    ? "var(--color-foreground)"
-                    : "var(--color-card)"
-                }
-                strokeWidth={isSelected ? 2.5 : 1.5}
-              />
-
-              {!compact ? (
-                <text
-                  x={cx + (labelOffsets[d.id]?.x ?? 0)}
-                  y={cy - r - 2 + (labelOffsets[d.id]?.y ?? 0)}
-                  textAnchor="middle"
-                  className={cn(
-                    "text-[10px]",
-                    isSelected
-                      ? "fill-foreground font-semibold"
-                      : "fill-foreground/75",
-                  )}
-                >
-                  {lang === "kn" ? d.nameKn : d.name}
-                </text>
-              ) : null}
-            </g>
-          );
-        })}
       </svg>
+      <p className="border-t border-border/70 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+        © <a className="underline underline-offset-2" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+        <span aria-hidden="true"> · </span>
+        <a className="underline underline-offset-2" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
+        <span aria-hidden="true"> · </span>
+        <a className="underline underline-offset-2" href={GEOJSON_URL} download>
+          GeoJSON
+        </a>
+        <span aria-hidden="true"> · </span>
+        <a className="underline underline-offset-2" href="/data/karnataka-district-boundaries.md">
+          Source and version
+        </a>
+      </p>
     </div>
-  );
-}
-
-export function RiskLegend({ className }: { className?: string }) {
-  const { t } = useApp();
-  const levels = ["LOW", "MODERATE", "HIGH", "CRITICAL"] as const;
-
-  return (
-    <ul className={cn("flex flex-wrap gap-x-5 gap-y-2", className)}>
-      {levels.map((l) => (
-        <li key={l} className="flex items-center gap-2 text-sm">
-          <span aria-hidden="true">{riskStyles[l].emoji}</span>
-          <span className="font-medium">{t(`risk.short.${l}`)}</span>
-        </li>
-      ))}
-    </ul>
   );
 }

@@ -30,6 +30,87 @@ uvicorn app.main:app --app-dir backend --reload
 
 The health endpoint remains available at `http://127.0.0.1:8000/health`.
 
+## Selected-district environmental readings
+
+Start the frontend separately with `npm run dev`. The frontend calls the
+backend only after a user has explicitly selected a district. Its API base is
+`VITE_API_BASE_URL`; if unset, it uses `http://127.0.0.1:8000`. The backend
+allows browser requests only from `http://localhost:5173` and
+`http://127.0.0.1:5173`. If the frontend is served from another local origin,
+change the documented CORS allow-list in `app/main.py` deliberately. The
+frontend sends no cookies or credentials. Open-Meteo's public forecast endpoint
+does not require an API key; any credentials for a future paid provider must
+remain in backend environment configuration.
+
+`GET /environment/{district_id}` accepts one of the stable IDs in
+`src/data/karnataka-districts.ts`, for example:
+
+```text
+GET http://127.0.0.1:8000/environment/mandya
+```
+
+The endpoint reads the repository's low-resolution district GeoJSON and picks
+an interior point using a horizontal scanline through the widest polygon
+interior interval (a point-on-surface method). It asks Open-Meteo for its
+current `precipitation` value at that point. This is a weather-model estimate
+of the preceding hour's precipitation in `mm`, not a rain-gauge observation or
+a district-wide rainfall measurement. The response contains its source URL,
+valid time in UTC, retrieval time, point coordinates, geometry version, and
+source feature name. The approximate geometry and the provisional Bengaluru
+North → Bengaluru Rural source-name crosswalk are described alongside the
+response; this crosswalk is not an official rename or a verified geographic
+equivalence.
+
+The second value is checked against CWC's hourly telemetry tables exposed by
+the NWDP CKAN datastore API. A reading is returned only if the CWC record names
+the selected district and Karnataka, includes a station, coordinates, a
+parseable acquisition timestamp, a finite level in metres, and a station
+coordinate inside the selected district geometry. Otherwise its status is
+`unavailable` (no verified match) or `error` (the provider could not be checked).
+The acquisition timestamp is returned exactly as supplied. NWDP currently
+provides no timezone with that field, so a matching station is marked
+`unverified` and its numeric level is withheld. The station identity and raw
+timestamp are retained; the timestamp must not be interpreted in an assumed
+timezone or the level presented as usable/current. Districts without a verified
+station remain `unavailable`.
+
+The current portal API is reachable and its 2026–2030 telemetry resources are
+queryable. In a live check on 11 October 2026, the endpoint selected the Mandya
+station T.K.HALLI with a 3 June 2026 acquisition time. No exact CWC district-name
+matches were returned for Bengaluru Rural, Bengaluru South, or Bengaluru Urban
+in the five Karnataka-relevant basin resources queried. Coverage is selected
+district-specific; when station metadata is absent or fails the checks, no
+river value is shown. Recheck the portal's resources and station metadata as
+they change.
+
+### Provider attribution and terms
+
+- Precipitation is attributed to [Open-Meteo](https://open-meteo.com/en/docs).
+  The API combines model output from national weather services and dynamically
+  selects the applicable model; this compact response does not identify the
+  underlying model. Open-Meteo's data terms specify CC BY 4.0 attribution and
+  modifications must be indicated. Its free API is for non-commercial use and
+  has published rate limits (10,000 calls/day, 5,000/hour, 600/minute); use a
+  paid plan for commercial use. See the current
+  [terms](https://open-meteo.com/en/terms) and
+  [pricing/licensing](https://open-meteo.com/en/pricing) before deployment.
+- River readings are attributed to the Central Water Commission through the
+  [National Water Data Portal hourly telemetry dataset](https://nwdp.nwic.gov.in/en/dataset/river-water-level-telemetry-hourly-central-water-commission-cwc).
+  Its resource metadata currently says `Other (Open)` but does not state a
+  specific standard license or detailed redistribution conditions. This demo
+  queries the portal and displays individual records with attribution; confirm
+  applicable terms with NWIC before redistributing or caching the data.
+- The representative point is derived from the repository's approximate,
+  ODbL 1.0 OpenStreetMap-derived district geometry. The
+  [GeoJSON](../public/data/karnataka-district-boundaries.geojson) and its
+  [source/version and attribution note](../public/data/karnataka-district-boundaries.md)
+  remain available in the app. It is not an authoritative district boundary.
+
+The endpoint returns environmental readings only. It does not call
+`POST /predictions`, assign risk levels, issue warnings, or provide forecasts.
+The prediction endpoint remains synthetic-only and must not be used to present
+its fixture results as real.
+
 ## Synthetic prediction flow
 
 Send a request to `POST http://127.0.0.1:8000/predictions` with a `case_id` from

@@ -16,7 +16,8 @@ export function SpeakButton({ text, className }: { text: string; className?: str
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "speechSynthesis" in window);
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (typeof window !== "undefined" && "speechSynthesis" in window)
+        window.speechSynthesis.cancel();
     };
   }, []);
 
@@ -47,7 +48,11 @@ export function SpeakButton({ text, className }: { text: string; className?: str
       className={className}
       aria-label={speaking ? t("common.stop") : t("common.listen")}
     >
-      {speaking ? <Square className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
+      {speaking ? (
+        <Square className="size-4" aria-hidden="true" />
+      ) : (
+        <Volume2 className="size-4" aria-hidden="true" />
+      )}
       <span>{speaking ? t("common.stop") : t("common.listen")}</span>
     </Button>
   );

@@ -1,15 +1,41 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.contracts import PredictionRequest, PredictionResponse
+from app.contracts import EnvironmentalDataResponse, PredictionRequest, PredictionResponse
 from app.demo_pipeline import predict_demo
+from app.environmental_data import (
+    DistrictGeometryError,
+    UnknownDistrict,
+    get_environmental_data,
+)
 from app.fixture_store import FIXTURE_ERROR_DETAIL, FixtureDataError, load_fixture_case
 
 app = FastAPI(title="Flood Warning Backend", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=["Accept"],
+)
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/environment/{district_id}", response_model=EnvironmentalDataResponse)
+def get_environment(district_id: str) -> EnvironmentalDataResponse:
+    try:
+        return get_environmental_data(district_id)
+    except UnknownDistrict as error:
+        raise HTTPException(status_code=404, detail="Unknown district ID.") from error
+    except DistrictGeometryError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="District representative-point data is unavailable or invalid.",
+        ) from error
 
 
 @app.post("/predictions", response_model=PredictionResponse)

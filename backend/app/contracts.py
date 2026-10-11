@@ -53,3 +53,47 @@ class PredictionResponse(StrictModel):
     operational_use: Literal[False] = False
     rule_set: str
     guidance: GuidancePlaceholder
+
+
+EnvironmentalStatus = Literal["available", "stale", "unavailable", "unverified", "error"]
+
+
+class RepresentativePoint(StrictModel):
+    latitude: float
+    longitude: float
+    method: Literal["point_on_surface_scanline"]
+    geography_source: str
+    geography_version: str
+    source_feature_name: str
+    crosswalk_note: str | None = None
+
+
+class RiverStation(StrictModel):
+    name: str
+    river: str | None = None
+    district: str
+    latitude: float
+    longitude: float
+
+
+class EnvironmentalReading(StrictModel):
+    status: EnvironmentalStatus
+    value: float | None = None
+    unit: str | None = None
+    source: str
+    source_url: str
+    valid_time: str | None = None
+    time_zone: str | None = None
+    retrieved_at: str
+    station: RiverStation | None = None
+    note: str | None = None
+
+
+class EnvironmentalDataResponse(StrictModel):
+    district_id: str
+    district_name: str
+    representative_point: RepresentativePoint
+    precipitation_kind: Literal["model_estimate"] = "model_estimate"
+    precipitation: EnvironmentalReading
+    river_level_kind: Literal["station_observation"] = "station_observation"
+    river_level: EnvironmentalReading
