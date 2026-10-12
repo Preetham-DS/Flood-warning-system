@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "fixture_id": "flood-warning-synthetic-demo-v1",
+    "schema_version": "0.1-provisional",
+    "data_status": "synthetic_demo",
+    "purpose": "Exercise request validation and the demo request-to-response flow only.",
+    "not_for_operational_use": true,
+    "provisional_assumptions": {
+      "geographic_level": "district",
+      "timestamp": "Timezone-aware ISO 8601 observation time",
+      "rainfall_unit": "mm",
+      "rainfall_window": "previous_24h",
+      "river_level_unit": "m",
+      "river_level_measurement": "instantaneous"
+    },
+    "rule_set": "arbitrary-synthetic-demo-rules-v1",
+    "provisional_rule_thresholds": {
+      "high_rainfall_mm": 100.0,
+      "high_river_level_m": 4.0,
+      "medium_rainfall_mm": 40.0,
+      "medium_river_level_m": 2.0
+    },
+    "expected_outputs_are_not_observed_flood_labels": true
+  },
+  "cases": [
+    {
+      "case_id": "synthetic-low-example",
+      "request": {
+        "place": {
+          "id": "synthetic-district-001",
+          "name": "Synthetic District A",
+          "geographic_level": "district"
+        },
+        "observed_at": "2025-07-01T12:00:00+05:30",
+        "rainfall": { "value": 12.0, "unit": "mm", "window": "previous_24h" },
+        "river_level": { "value": 0.8, "unit": "m", "measurement": "instantaneous" }
+      },
+      "expected_demo_rule_output": "Low"
+    },
+    {
+      "case_id": "synthetic-medium-example",
+      "request": {
+        "place": {
+          "id": "synthetic-district-002",
+          "name": "Synthetic District B",
+          "geographic_level": "district"
+        },
+        "observed_at": "2025-07-01T12:00:00+05:30",
+        "rainfall": { "value": 55.0, "unit": "mm", "window": "previous_24h" },
+        "river_level": { "value": 1.5, "unit": "m", "measurement": "instantaneous" }
+      },
+      "expected_demo_rule_output": "Medium"
+    },
+    {
+      "case_id": "synthetic-high-example",
+      "request": {
+        "place": {
+          "id": "synthetic-district-003",
+          "name": "Synthetic District C",
+          "geographic_level": "district"
+        },
+        "observed_at": "2025-07-01T12:00:00+05:30",
+        "rainfall": { "value": 20.0, "unit": "mm", "window": "previous_24h" },
+        "river_level": { "value": 4.3, "unit": "m", "measurement": "instantaneous" }
+      },
+      "expected_demo_rule_output": "High"
+    }
+  ]
+}
