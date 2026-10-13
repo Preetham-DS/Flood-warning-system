@@ -11,6 +11,43 @@ server-owned synthetic fixture.
 - Python 3.10 or newer
 - pip
 
+### Local account MVP
+
+The API also provides cookie-based registration and login at `/auth/register`,
+`/auth/login`, `/auth/logout`, and `/auth/me`. Passwords are stored as Argon2id
+hashes in a local SQLite database. Sessions are random server-managed tokens;
+only their SHA-256 hashes are stored in the database. State-changing auth
+requests require the double-submit CSRF token returned by `GET /auth/csrf`.
+
+Install the backend package as below, then start the API. By default, account
+data is stored at `backend/data/auth.sqlite3`; this file and SQLite journal files
+are ignored by Git. Configuration can be provided through backend environment
+variables:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `AUTH_DATABASE_PATH` | `backend/data/auth.sqlite3` | SQLite file location |
+| `AUTH_SESSION_TTL_HOURS` | `12` | Session lifetime (1–720 hours) |
+| `AUTH_COOKIE_SECURE` | `false` | Set `true` when served over HTTPS |
+| `AUTH_COOKIE_SAMESITE` | `strict` | `strict`, `lax`, or `none` (`none` requires Secure) |
+| `AUTH_COOKIE_DOMAIN` | unset | Optional cookie domain |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:8080,http://127.0.0.1:8080` | Comma-separated exact browser origins |
+
+The frontend uses `VITE_API_BASE_URL`, defaulting to `http://127.0.0.1:8000`.
+Use HTTPS and `AUTH_COOKIE_SECURE=true` for deployment, and configure persistent
+deployment storage, origins, and cookie domain deliberately. This local SQLite
+setup is an MVP, not production-ready. Email verification and password reset
+are unavailable because no mail provider is configured. Registration currently
+creates a session immediately; email ownership is not verified.
+If the deployed frontend and API are on different sites, use HTTPS and configure
+`AUTH_COOKIE_SAMESITE=none` together with `AUTH_COOKIE_SECURE=true`; prefer a
+same-site deployment when possible.
+
+For local development, run `npm run dev` in one terminal and the backend command
+below in another. Create an account at `/register`, log in at `/login`, and use
+the account control in the application header to log out. The browser stores
+only HttpOnly session cookies; tokens are not put in localStorage.
+
 From the repository root, create and activate a virtual environment, then install
 the backend package:
 
@@ -34,11 +71,14 @@ The health endpoint remains available at `http://127.0.0.1:8000/health`.
 
 Start the frontend separately with `npm run dev`. The frontend calls the
 backend only after a user has explicitly selected a district. Its API base is
-`VITE_API_BASE_URL`; if unset, it uses `http://127.0.0.1:8000`. The backend
-allows browser requests only from `http://localhost:5173` and
-`http://127.0.0.1:5173`. If the frontend is served from another local origin,
-change the documented CORS allow-list in `app/main.py` deliberately. The
-frontend sends no cookies or credentials. Open-Meteo's public forecast endpoint
+`VITE_API_BASE_URL`; if unset, the authentication client uses the current
+frontend hostname on port `8000` so local session cookies remain same-site. The
+environment client defaults to `http://127.0.0.1:8000`. The backend allows
+browser requests only from `http://localhost:8080` and
+`http://127.0.0.1:8080` by default (matching the root Vite configuration). If
+the frontend is served from another local origin, configure the exact origins
+with `CORS_ALLOWED_ORIGINS`. Environmental-data requests send no cookies;
+authentication requests include the session and CSRF cookies. Open-Meteo's public forecast endpoint
 does not require an API key; any credentials for a future paid provider must
 remain in backend environment configuration.
 
