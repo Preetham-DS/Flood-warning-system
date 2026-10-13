@@ -31,7 +31,7 @@ variables:
 | `AUTH_COOKIE_SECURE` | `false` | Set `true` when served over HTTPS |
 | `AUTH_COOKIE_SAMESITE` | `strict` | `strict`, `lax`, or `none` (`none` requires Secure) |
 | `AUTH_COOKIE_DOMAIN` | unset | Optional cookie domain |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:8080,http://127.0.0.1:8080` | Comma-separated exact browser origins |
+| `CORS_ALLOWED_ORIGINS` | `http://127.0.0.1:8081` | Comma-separated exact browser origins |
 
 The frontend uses `VITE_API_BASE_URL`, defaulting to `http://127.0.0.1:8000`.
 Use HTTPS and `AUTH_COOKIE_SECURE=true` for deployment, and configure persistent
@@ -73,11 +73,12 @@ Start the frontend separately with `npm run dev`. The frontend calls the
 backend only after a user has explicitly selected a district. Its API base is
 `VITE_API_BASE_URL`; if unset, the authentication client uses the current
 frontend hostname on port `8000` so local session cookies remain same-site. The
-environment client defaults to `http://127.0.0.1:8000`. The backend allows
-browser requests only from `http://localhost:8080` and
-`http://127.0.0.1:8080` by default (matching the root Vite configuration). If
-the frontend is served from another local origin, configure the exact origins
-with `CORS_ALLOWED_ORIGINS`. Environmental-data requests send no cookies;
+environment client defaults to `http://127.0.0.1:8000`. The authentication
+client follows the browser hostname by default, so use the same hostname for
+the frontend and API. The backend allows credentialed browser requests only
+from `http://127.0.0.1:8081` by default. If the frontend is served from another
+local or deployed origin, configure the exact origins with
+`CORS_ALLOWED_ORIGINS`. Environmental-data requests send no cookies;
 authentication requests include the session and CSRF cookies. Open-Meteo's public forecast endpoint
 does not require an API key; any credentials for a future paid provider must
 remain in backend environment configuration.
