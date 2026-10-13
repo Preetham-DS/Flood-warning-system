@@ -10,12 +10,14 @@ import {
   Home,
   Info,
   LifeBuoy,
+  LogOut,
   Map,
   MapPin,
   Menu,
   Moon,
   Sun,
   Users,
+  UserRound,
   Waves,
 } from "lucide-react";
 
@@ -27,6 +29,7 @@ import { NotificationBell } from "@/components/notification-center";
 import { LocationDialog } from "@/components/location-dialog";
 import { RiskBadge } from "@/components/risk";
 import { languages } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth-state";
 
 const navItems = [
   { to: "/", labelKey: "nav.home", icon: Home },
@@ -71,6 +74,48 @@ function LanguageSwitcher({ className }: { className?: string }) {
           {l.nativeLabel}
         </button>
       ))}
+    </div>
+  );
+}
+
+function AccountActions() {
+  const { t } = useApp();
+  const { user, loading, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
+
+  if (loading) return null;
+  if (!user) {
+    return (
+      <div className="flex items-center gap-2">
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/login"><UserRound aria-hidden="true" />{t("nav.login")}</Link>
+        </Button>
+        <Button asChild size="sm">
+          <Link to="/register">{t("nav.register")}</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <span className="hidden max-w-40 truncate text-sm text-muted-foreground sm:block">{user.email}</span>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={logoutBusy}
+        onClick={() => {
+          setLogoutBusy(true);
+          void logout()
+            .then(() => setLogoutError(false))
+            .catch(() => setLogoutError(true))
+            .finally(() => setLogoutBusy(false));
+        }}
+      >
+        <LogOut aria-hidden="true" />{logoutBusy ? t("auth.submitting") : t("nav.logout")}
+      </Button>
+      {logoutError && <span role="alert" className="text-xs text-destructive">{t("auth.logoutFailed")}</span>}
     </div>
   );
 }
@@ -229,6 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="text-slate-600 dark:text-slate-300">FLOOD SAFETY</span>
           </div>
           <div className="flex items-center gap-3">
+            <AccountActions />
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
@@ -258,6 +304,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               </SheetHeader>
               <div className="mt-6">
                 <NavList onNavigate={() => setMenuOpen(false)} />
+              </div>
+              <div className="mt-6 flex justify-center border-t pt-4">
+                <AccountActions />
               </div>
               <div className="mt-6 space-y-4 border-t pt-4">
                 <LanguageSwitcher className="w-full justify-center" />

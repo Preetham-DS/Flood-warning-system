@@ -1,6 +1,9 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+import os
+from contextlib import asynccontextmanager
 
+from app.auth import initialize_auth_database, router as auth_router
 from app.contracts import EnvironmentalDataResponse, PredictionRequest, PredictionResponse
 from app.demo_pipeline import predict_demo
 from app.environmental_data import (
@@ -10,14 +13,30 @@ from app.environmental_data import (
 )
 from app.fixture_store import FIXTURE_ERROR_DETAIL, FixtureDataError, load_fixture_case
 
-app = FastAPI(title="Flood Warning Backend", version="0.1.0")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    initialize_auth_database()
+    yield
+
+
+app = FastAPI(title="Flood Warning Backend", version="0.1.0", lifespan=lifespan)
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:8080,http://127.0.0.1:8080",
+    ).split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_credentials=False,
-    allow_methods=["GET"],
-    allow_headers=["Accept"],
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Accept", "Content-Type", "X-CSRF-Token"],
 )
+
+app.include_router(auth_router)
 
 
 @app.get("/health")
