@@ -15,8 +15,10 @@ import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as EmergencyRouteImport } from './routes/emergency'
 import { Route as InsightsRouteImport } from './routes/insights'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MyAreaRouteImport } from './routes/my-area'
 import { Route as PredictionsRouteImport } from './routes/predictions'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RiskMapRouteImport } from './routes/risk-map'
 
 const IndexRoute = IndexRouteImport.update({
@@ -49,6 +51,11 @@ const InsightsRoute = InsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MyAreaRoute = MyAreaRouteImport.update({
   id: '/my-area',
   path: '/my-area',
@@ -57,6 +64,11 @@ const MyAreaRoute = MyAreaRouteImport.update({
 const PredictionsRoute = PredictionsRouteImport.update({
   id: '/predictions',
   path: '/predictions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RiskMapRoute = RiskMapRouteImport.update({
@@ -72,8 +84,10 @@ export interface FileRoutesByFullPath {
   '/community': typeof CommunityRoute
   '/emergency': typeof EmergencyRoute
   '/insights': typeof InsightsRoute
+  '/login': typeof LoginRoute
   '/my-area': typeof MyAreaRoute
   '/predictions': typeof PredictionsRoute
+  '/register': typeof RegisterRoute
   '/risk-map': typeof RiskMapRoute
 }
 export interface FileRoutesByTo {
@@ -83,8 +97,10 @@ export interface FileRoutesByTo {
   '/community': typeof CommunityRoute
   '/emergency': typeof EmergencyRoute
   '/insights': typeof InsightsRoute
+  '/login': typeof LoginRoute
   '/my-area': typeof MyAreaRoute
   '/predictions': typeof PredictionsRoute
+  '/register': typeof RegisterRoute
   '/risk-map': typeof RiskMapRoute
 }
 export interface FileRoutesById {
@@ -95,8 +111,10 @@ export interface FileRoutesById {
   '/community': typeof CommunityRoute
   '/emergency': typeof EmergencyRoute
   '/insights': typeof InsightsRoute
+  '/login': typeof LoginRoute
   '/my-area': typeof MyAreaRoute
   '/predictions': typeof PredictionsRoute
+  '/register': typeof RegisterRoute
   '/risk-map': typeof RiskMapRoute
 }
 export interface FileRouteTypes {
@@ -108,8 +126,10 @@ export interface FileRouteTypes {
     | '/community'
     | '/emergency'
     | '/insights'
+    | '/login'
     | '/my-area'
     | '/predictions'
+    | '/register'
     | '/risk-map'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,8 +139,10 @@ export interface FileRouteTypes {
     | '/community'
     | '/emergency'
     | '/insights'
+    | '/login'
     | '/my-area'
     | '/predictions'
+    | '/register'
     | '/risk-map'
   id:
     | '__root__'
@@ -130,8 +152,10 @@ export interface FileRouteTypes {
     | '/community'
     | '/emergency'
     | '/insights'
+    | '/login'
     | '/my-area'
     | '/predictions'
+    | '/register'
     | '/risk-map'
   fileRoutesById: FileRoutesById
 }
@@ -142,8 +166,10 @@ export interface RootRouteChildren {
   CommunityRoute: typeof CommunityRoute
   EmergencyRoute: typeof EmergencyRoute
   InsightsRoute: typeof InsightsRoute
+  LoginRoute: typeof LoginRoute
   MyAreaRoute: typeof MyAreaRoute
   PredictionsRoute: typeof PredictionsRoute
+  RegisterRoute: typeof RegisterRoute
   RiskMapRoute: typeof RiskMapRoute
 }
 
@@ -191,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InsightsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/my-area': {
       id: '/my-area'
       path: '/my-area'
@@ -203,6 +236,13 @@ declare module '@tanstack/react-router' {
       path: '/predictions'
       fullPath: '/predictions'
       preLoaderRoute: typeof PredictionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/risk-map': {
@@ -222,8 +262,10 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityRoute: CommunityRoute,
   EmergencyRoute: EmergencyRoute,
   InsightsRoute: InsightsRoute,
+  LoginRoute: LoginRoute,
   MyAreaRoute: MyAreaRoute,
   PredictionsRoute: PredictionsRoute,
+  RegisterRoute: RegisterRoute,
   RiskMapRoute: RiskMapRoute,
 }
 export const routeTree = rootRouteImport

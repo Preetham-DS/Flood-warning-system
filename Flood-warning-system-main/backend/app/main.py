@@ -1,3 +1,6 @@
+import os
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import date
@@ -16,21 +19,47 @@ from app.environmental_data import (
 )
 from app.fixture_store import FIXTURE_ERROR_DETAIL, FixtureDataError, load_fixture_case
 from app.severity_model import predict_severity
+from app.auth import initialize_auth_database, router as auth_router
 
-app = FastAPI(title="Flood Warning Backend", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    initialize_auth_database()
+    yield
+
+
+app = FastAPI(title="Flood Warning Backend", version="0.1.0", lifespan=lifespan)
+
+_default_cors_origins = (
+    "http://localhost:8080,http://127.0.0.1:8080,"
+    "http://localhost:5173,http://127.0.0.1:5173,"
+    "http://localhost:8081,http://127.0.0.1:8081"
+)
+
+
+def _parse_cors_origins(configured_origins: str | None) -> list[str]:
+    if configured_origins is None:
+        configured_origins = _default_cors_origins
+
+    origins = [origin.strip() for origin in configured_origins.split(",") if origin.strip()]
+    if "*" in origins:
+        raise RuntimeError(
+            "CORS_ALLOWED_ORIGINS must use explicit origins; wildcard '*' is not allowed."
+        )
+    return origins
+
+
+_cors_origins = _parse_cors_origins(os.getenv("CORS_ALLOWED_ORIGINS"))
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8080",
-        "http://127.0.0.1:8080",
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
-    allow_credentials=False,
+    allow_origins=_cors_origins,
+    allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Accept", "Content-Type"],
+    allow_headers=["Accept", "Content-Type", "X-CSRF-Token"],
 )
+
+app.include_router(auth_router)
 
 
 
