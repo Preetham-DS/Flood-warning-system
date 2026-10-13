@@ -24,7 +24,7 @@ allowed_origins = [
     origin.strip()
     for origin in os.getenv(
         "CORS_ALLOWED_ORIGINS",
-        "http://localhost:8080,http://127.0.0.1:8080",
+        "http://127.0.0.1:8081",
     ).split(",")
     if origin.strip()
 ]
