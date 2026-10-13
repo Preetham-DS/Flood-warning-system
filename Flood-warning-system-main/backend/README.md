@@ -30,15 +30,45 @@ uvicorn app.main:app --app-dir backend --reload
 
 The health endpoint remains available at `http://127.0.0.1:8000/health`.
 
+## Local authentication MVP
+
+The backend also provides cookie-based local account endpoints:
+
+- `GET /auth/csrf` issues a CSRF token and cookie.
+- `POST /auth/register` and `POST /auth/login` accept `{ "email": "...", "password": "..." }` with the CSRF cookie and `X-CSRF-Token` header.
+- `GET /auth/me` restores the current account from the server-managed session cookie.
+- `POST /auth/logout` revokes the session and requires CSRF validation.
+
+Passwords are hashed with Argon2id. SQLite stores unique accounts and only
+hashed session tokens. The default local database is `backend/data/auth.sqlite3`;
+`AUTH_DATABASE_PATH` can override it. The session cookie is HttpOnly, and the
+frontend never stores session tokens in localStorage.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `AUTH_DATABASE_PATH` | `backend/data/auth.sqlite3` | SQLite file location |
+| `AUTH_SESSION_TTL_HOURS` | `12` | Session lifetime (1–720 hours) |
+| `AUTH_COOKIE_SECURE` | `false` | Set `true` when served over HTTPS |
+| `AUTH_COOKIE_SAMESITE` | `strict` | `strict`, `lax`, or `none` (`none` requires Secure) |
+| `AUTH_COOKIE_DOMAIN` | unset | Optional cookie domain |
+| `CORS_ALLOWED_ORIGINS` | explicit local development origins including `http://127.0.0.1:8081` | Comma-separated exact browser origins |
+
+This local SQLite setup is an MVP, not production-ready. Before deployment,
+configure persistent storage, HTTPS, `AUTH_COOKIE_SECURE=true`, an appropriate
+SameSite policy, cookie domain, and exact CORS origins. Email verification and
+password reset are unavailable because no mail provider is configured.
+
 ## Selected-district environmental readings
 
 Start the frontend separately with `npm run dev`. The frontend calls the
 backend only after a user has explicitly selected a district. Its API base is
-`VITE_API_BASE_URL`; if unset, it uses `http://127.0.0.1:8000`. The backend
-allows browser requests only from `http://localhost:5173` and
-`http://127.0.0.1:5173`. If the frontend is served from another local origin,
-change the documented CORS allow-list in `app/main.py` deliberately. The
-frontend sends no cookies or credentials. Open-Meteo's public forecast endpoint
+`VITE_API_BASE_URL`; if unset, it uses `http://127.0.0.1:8000`. The backend allows credentialed browser requests only from exact origins in
+`CORS_ALLOWED_ORIGINS`. Its local default list includes `http://127.0.0.1:8081`
+and the existing development origins `localhost`/`127.0.0.1` on ports 8080 and
+5173. Set a comma-separated list of exact origins for another environment; do
+not use wildcard origins with credentials. Environmental-data calls do not send
+cookies, while authentication calls include the session cookie and CSRF token.
+Open-Meteo's public forecast endpoint
 does not require an API key; any credentials for a future paid provider must
 remain in backend environment configuration.
 
