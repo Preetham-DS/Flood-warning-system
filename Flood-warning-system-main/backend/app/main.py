@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from datetime import date
+from datetime import date, datetime, timezone
 
 from app.severity_features import prepare_historical_static_features
 from app.gauge_lookup import find_nearest_karnataka_gauge
@@ -20,6 +20,7 @@ from app.environmental_data import (
 from app.fixture_store import FIXTURE_ERROR_DETAIL, FixtureDataError, load_fixture_case
 from app.severity_model import predict_severity
 from app.auth import initialize_auth_database, router as auth_router
+from app.rainfall_history import summarize_past_rainfall
 
 
 @asynccontextmanager
@@ -280,6 +281,7 @@ def get_rainfall_history(district_id: str) -> dict:
             detail="Could not retrieve rainfall history from Open-Meteo.",
         ) from error
 
+    retrieved_at = datetime.now(timezone.utc)
     hourly = payload.get("hourly", {})
     times = hourly.get("time", [])
     rainfall = hourly.get("precipitation", [])
@@ -290,40 +292,9 @@ def get_rainfall_history(district_id: str) -> dict:
             detail="Open-Meteo returned an invalid hourly rainfall response.",
         )
 
-    
-    records = [
-        {"time": timestamp, "rainfall_mm": value}
-        for timestamp, value in zip(times, rainfall)
-    ]
-
-    valid_records = [
-        record
-        for record in records
-        if isinstance(record["rainfall_mm"], (int, float))
-        and not isinstance(record["rainfall_mm"], bool)
-        and record["rainfall_mm"] >= 0
-    ]
-
-    last_24_hours = valid_records[-24:]
-    last_72_hours = valid_records[-72:]
-    last_7_days = valid_records[-168:]
-
-    rainfall_summary = {
-        "last_24_hours_mm": round(
-            sum(record["rainfall_mm"] for record in last_24_hours), 2
-        ),
-        "last_72_hours_mm": round(
-            sum(record["rainfall_mm"] for record in last_72_hours), 2
-        ),
-        "last_7_days_mm": round(
-            sum(record["rainfall_mm"] for record in last_7_days), 2
-        ),
-        "hours_available": {
-            "last_24_hours": len(last_24_hours),
-            "last_72_hours": len(last_72_hours),
-            "last_7_days": len(last_7_days),
-        },
-    }
+    rainfall_summary, records = summarize_past_rainfall(
+        times, rainfall, retrieved_at
+    )
 
     return {
         "district_id": district_id,
