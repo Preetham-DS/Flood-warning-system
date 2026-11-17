@@ -8,6 +8,14 @@ The product brief is in [docs/project-brief.md](docs/project-brief.md). Develope
 
 Community reports are stored in the local SQLite database, visible in the public Community feed, and require a signed-in account to submit. They remain unverified and are not sent to emergency responders; authors can withdraw their own reports from the feed. Users should not include personal or sensitive information.
 
+## Recent update
+
+The authentication and branding update in [PR #8](https://github.com/Preetham-DS/Flood-warning-system/pull/8) includes:
+
+- Login and registration accept passwords with a minimum of 6 characters.
+- Password fields have a press-and-hold eye control to reveal the password while held.
+- The sidebar brand uses a wave icon, and the browser tab uses a matching favicon.
+
 ## Development
 
 ### Frontend
