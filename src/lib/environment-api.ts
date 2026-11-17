@@ -8,6 +8,7 @@ export interface EnvironmentalReading {
   source_url: string;
   valid_time?: string | null;
   time_zone?: string | null;
+  note?: string | null;
   retrieved_at: string;
   station?: {
     name: string;

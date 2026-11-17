@@ -1,52 +1,16 @@
 # Flood Warning Backend
 
-This backend provides a small synthetic-only request-to-response demonstration.
-It does not train a model, use a database, send notifications, or provide an
-operational flood warning. The current API keeps `GET /health` and adds
-`POST /predictions`, which accepts only a case identifier from the
-server-owned synthetic fixture.
+The API provides local account authentication, selected-district environmental data, hourly rainfall history, a server-owned synthetic prediction demo, and experimental severity-classification endpoints. SQLite is used for local account/session storage; predictions and environmental readings are not stored as durable records. No endpoint provides an operational flood warning.
+
+- `/auth/*`: local account and session flows.
+- `GET /environment/{district_id}` and `GET /rainfall-history/{district_id}`: provider estimates and historical rainfall summaries.
+- `POST /predictions`: synthetic fixture only; outputs are explicitly experimental and non-operational.
+- `/severity-predictions*`: experimental classification among already-recorded flood events, not prediction of flood occurrence.
 
 ## Requirements and setup
 
 - Python 3.10 or newer
 - pip
-
-### Local account MVP
-
-The API also provides cookie-based registration and login at `/auth/register`,
-`/auth/login`, `/auth/logout`, and `/auth/me`. Passwords are stored as Argon2id
-hashes in a local SQLite database. Sessions are random server-managed tokens;
-only their SHA-256 hashes are stored in the database. State-changing auth
-requests require the double-submit CSRF token returned by `GET /auth/csrf`.
-
-Install the backend package as below, then start the API. By default, account
-data is stored at `backend/data/auth.sqlite3`; this file and SQLite journal files
-are ignored by Git. Configuration can be provided through backend environment
-variables:
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `AUTH_DATABASE_PATH` | `backend/data/auth.sqlite3` | SQLite file location |
-| `AUTH_SESSION_TTL_HOURS` | `12` | Session lifetime (1–720 hours) |
-| `AUTH_COOKIE_SECURE` | `false` | Set `true` when served over HTTPS |
-| `AUTH_COOKIE_SAMESITE` | `strict` | `strict`, `lax`, or `none` (`none` requires Secure) |
-| `AUTH_COOKIE_DOMAIN` | unset | Optional cookie domain |
-| `CORS_ALLOWED_ORIGINS` | `http://127.0.0.1:8081` | Comma-separated exact browser origins |
-
-The frontend uses `VITE_API_BASE_URL`, defaulting to `http://127.0.0.1:8000`.
-Use HTTPS and `AUTH_COOKIE_SECURE=true` for deployment, and configure persistent
-deployment storage, origins, and cookie domain deliberately. This local SQLite
-setup is an MVP, not production-ready. Email verification and password reset
-are unavailable because no mail provider is configured. Registration currently
-creates a session immediately; email ownership is not verified.
-If the deployed frontend and API are on different sites, use HTTPS and configure
-`AUTH_COOKIE_SAMESITE=none` together with `AUTH_COOKIE_SECURE=true`; prefer a
-same-site deployment when possible.
-
-For local development, run `npm run dev` in one terminal and the backend command
-below in another. Create an account at `/register`, log in at `/login`, and use
-the account control in the application header to log out. The browser stores
-only HttpOnly session cookies; tokens are not put in localStorage.
 
 From the repository root, create and activate a virtual environment, then install
 the backend package:
@@ -67,19 +31,45 @@ uvicorn app.main:app --app-dir backend --reload
 
 The health endpoint remains available at `http://127.0.0.1:8000/health`.
 
+## Local authentication MVP
+
+The backend also provides cookie-based local account endpoints:
+
+- `GET /auth/csrf` issues a CSRF token and cookie.
+- `POST /auth/register` and `POST /auth/login` accept `{ "email": "...", "password": "..." }` with the CSRF cookie and `X-CSRF-Token` header.
+- `GET /auth/me` restores the current account from the server-managed session cookie.
+- `POST /auth/logout` revokes the session and requires CSRF validation.
+
+Passwords are hashed with Argon2id. SQLite stores unique accounts and only
+hashed session tokens. The default local database is `backend/data/auth.sqlite3`;
+`AUTH_DATABASE_PATH` can override it. The session cookie is HttpOnly, and the
+frontend never stores session tokens in localStorage.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `AUTH_DATABASE_PATH` | `backend/data/auth.sqlite3` | SQLite file location |
+| `AUTH_SESSION_TTL_HOURS` | `12` | Session lifetime (1–720 hours) |
+| `AUTH_COOKIE_SECURE` | `false` | Set `true` when served over HTTPS |
+| `AUTH_COOKIE_SAMESITE` | `strict` | `strict`, `lax`, or `none` (`none` requires Secure) |
+| `AUTH_COOKIE_DOMAIN` | unset | Optional cookie domain |
+| `CORS_ALLOWED_ORIGINS` | explicit local development origins including `http://127.0.0.1:8081` | Comma-separated exact browser origins |
+
+This local SQLite setup is an MVP, not production-ready. Before deployment,
+configure persistent storage, HTTPS, `AUTH_COOKIE_SECURE=true`, an appropriate
+SameSite policy, cookie domain, and exact CORS origins. Email verification and
+password reset are unavailable because no mail provider is configured.
+
 ## Selected-district environmental readings
 
 Start the frontend separately with `npm run dev`. The frontend calls the
 backend only after a user has explicitly selected a district. Its API base is
-`VITE_API_BASE_URL`; if unset, the authentication client uses the current
-frontend hostname on port `8000` so local session cookies remain same-site. The
-environment client defaults to `http://127.0.0.1:8000`. The authentication
-client follows the browser hostname by default, so use the same hostname for
-the frontend and API. The backend allows credentialed browser requests only
-from `http://127.0.0.1:8081` by default. If the frontend is served from another
-local or deployed origin, configure the exact origins with
-`CORS_ALLOWED_ORIGINS`. Environmental-data requests send no cookies;
-authentication requests include the session and CSRF cookies. Open-Meteo's public forecast endpoint
+`VITE_API_BASE_URL`; if unset, it uses `http://127.0.0.1:8000`. The backend allows credentialed browser requests only from exact origins in
+`CORS_ALLOWED_ORIGINS`. Its local default list includes `http://127.0.0.1:8081`
+and the existing development origins `localhost`/`127.0.0.1` on ports 8080 and
+5173. Set a comma-separated list of exact origins for another environment; do
+not use wildcard origins with credentials. Environmental-data calls do not send
+cookies, while authentication calls include the session cookie and CSRF token.
+Open-Meteo's public forecast endpoint
 does not require an API key; any credentials for a future paid provider must
 remain in backend environment configuration.
 
@@ -251,3 +241,17 @@ missing-data handling, target labels, and forecast horizon. Revisit the mapping
 to the synopsis's **Low**, **Medium**, and **High** categories and select an
 evaluation plan before considering a supervised model. Replace or retire the
 synthetic fixture and demo thresholds; do not use them to claim model performance.
+
+## Experimental INDOFLOODS severity model endpoints
+
+The backend exposes `POST /severity-predictions` for explicit feature inputs and `GET /severity-predictions/auto/{district_id}` for a historical-gauge-based example. Both classify severity among recorded flood events as `Flood` or `Severe Flood`. They do **not** predict whether a flood will occur and are not operational warnings. Current rainfall and river readings are not model inputs; the automatic route uses static features from the nearest historical gauge, which may not represent the district's catchment.
+
+### Artifact, feature schema, and compatibility
+
+The loader in `app/severity_model.py` expects `backend/models/flood_severity_random_forest_28features.joblib` and a 28-field input schema. The repository also contains another artifact, while older README text and `backend/models/README.md` named the unsuffixed artifact and claimed 38 fields. Treat the checked-in artifacts and evaluation claims as unverified until the model owner supplies provenance, training code, and the exact training environment.
+
+A local request to the automatic severity endpoint produced scikit-learn warnings that the artifact was saved with version `1.6.1` but the active environment used `1.9.1`; loading then failed with `AttributeError: Can't get attribute '_RemainderColsList'`. Therefore the model endpoint is currently **not working in this environment**. The broad dependency range in `pyproject.toml` does not guarantee compatibility with the artifact.
+
+`joblib` uses pickle-based loading, which can execute code. Load an artifact only after its provenance and checksum are trusted, and use the matching, documented training environment. Do not use `check_models.py` casually: it loads every `.joblib` file it finds.
+
+Do not interpret either model probability as a calibrated flood-occurrence probability. The target is severity conditional on a recorded flood event, and the output is not for emergency decisions. Reconcile the artifact, feature schema, training/evaluation procedure, and documentation before enabling this for users.

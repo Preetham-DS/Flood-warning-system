@@ -362,6 +362,7 @@ def _fetch_cwc_resource(resource_id: str, district_name: str) -> list[dict[str, 
         }
     )
     payload = _read_json(f"{NWDP_API_URL}?{query}")
+
     if payload.get("success") is not True:
         raise ProviderError
     result = payload.get("result")
@@ -444,6 +445,7 @@ def _get_river_level(district_name: str, geometry: dict[str, Any]) -> Environmen
         )
 
     valid_time, record, value = max(candidates, key=lambda item: item[0])
+
     station = RiverStation(
         name=str(record["Station"]).strip(),
         river=(str(record["River"]).strip() or None) if record.get("River") else None,
