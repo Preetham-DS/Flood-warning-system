@@ -5,6 +5,7 @@ The API provides local account authentication, persistent community reports, sel
 - `/auth/*`: local account and session flows.
 - `GET /community/reports`: public feed of stored community reports.
 - `POST /community/reports`: create a report; requires an authenticated account and CSRF token.
+- `DELETE /community/reports/{report_id}`: withdraw your own report; requires authentication and CSRF validation.
 - `GET /environment/{district_id}` and `GET /rainfall-history/{district_id}`: provider estimates and historical rainfall summaries.
 - `POST /predictions`: synthetic fixture only; outputs are explicitly experimental and non-operational.
 - `/severity-predictions*`: experimental classification among already-recorded flood events, not prediction of flood occurrence.
@@ -67,7 +68,9 @@ password reset are unavailable because no mail provider is configured.
 ## Community reports
 
 Reports are stored in the same SQLite database as local accounts and sessions.
-Submitting requires login and the CSRF token. The public feed returns the
+Submitting and withdrawing your own report requires login and the CSRF token.
+Withdrawal hides the report from the public feed and retains the database row.
+The public feed returns the
 newest reports (50 by default, at most 100) with the report text's language,
 district, and submission time. Reports are visible to anyone who can access the
 feed and remain marked `unverified`; the system does not review them or send

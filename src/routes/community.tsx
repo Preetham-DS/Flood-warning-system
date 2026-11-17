@@ -21,6 +21,7 @@ import { AuthApiError } from "@/lib/auth-api";
 import {
   createCommunityReport,
   fetchCommunityReports,
+  withdrawCommunityReport,
   type CommunityReport,
   type CommunityReportType,
 } from "@/lib/community-api";
@@ -61,6 +62,7 @@ function CommunityPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [withdrawingId, setWithdrawingId] = useState<number | null>(null);
 
   const refreshReports = useCallback(async () => {
     try {
@@ -100,6 +102,21 @@ function CommunityPage() {
       toast.error(message);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function withdraw(report: CommunityReport) {
+    if (!report.can_withdraw || withdrawingId !== null) return;
+    if (!window.confirm(t("com.withdrawConfirm"))) return;
+    setWithdrawingId(report.id);
+    try {
+      await withdrawCommunityReport(report.id);
+      toast.success(t("com.withdrawn"));
+      await refreshReports();
+    } catch {
+      toast.error(t("com.withdrawError"));
+    } finally {
+      setWithdrawingId(null);
     }
   }
 
@@ -215,6 +232,19 @@ function CommunityPage() {
                         <span aria-hidden="true">·</span>{reportAge(report.submitted_at)}
                       </p>
                       <p className="mt-2 leading-relaxed" lang={report.language}>{report.description}</p>
+                      {report.can_withdraw ? (
+                        <div className="mt-3">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="min-h-10"
+                            disabled={withdrawingId !== null}
+                            onClick={() => void withdraw(report)}
+                          >
+                            {withdrawingId === report.id ? t("common.loading") : t("com.withdraw")}
+                          </Button>
+                        </div>
+                      ) : null}
                     </li>
                   );
                 })}

@@ -18,6 +18,7 @@ export interface CommunityReport {
   language: "en" | "kn";
   submitted_at: string;
   verification_status: "unverified";
+  can_withdraw: boolean;
 }
 
 export interface CommunityReportInput {
@@ -48,6 +49,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
     throw new AuthApiError(response.status, detail);
   }
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -64,5 +66,13 @@ export async function createCommunityReport(input: CommunityReportInput) {
       "X-CSRF-Token": csrfToken,
     },
     body: JSON.stringify(input),
+  });
+}
+
+export async function withdrawCommunityReport(reportId: number) {
+  const csrfToken = await fetchCsrfToken();
+  return request<void>(`/community/reports/${reportId}`, {
+    method: "DELETE",
+    headers: { "X-CSRF-Token": csrfToken },
   });
 }
