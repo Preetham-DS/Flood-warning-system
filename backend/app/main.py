@@ -20,12 +20,17 @@ from app.environmental_data import (
 from app.fixture_store import FIXTURE_ERROR_DETAIL, FixtureDataError, load_fixture_case
 from app.severity_model import predict_severity
 from app.auth import initialize_auth_database, router as auth_router
+from app.community_reports import (
+    initialize_community_reports_database,
+    router as community_reports_router,
+)
 from app.rainfall_history import summarize_past_rainfall
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     initialize_auth_database()
+    initialize_community_reports_database()
     yield
 
 
@@ -61,6 +66,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(community_reports_router)
 
 
 

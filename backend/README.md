@@ -1,8 +1,10 @@
 # Flood Warning Backend
 
-The API provides local account authentication, selected-district environmental data, hourly rainfall history, a server-owned synthetic prediction demo, and experimental severity-classification endpoints. SQLite is used for local account/session storage; predictions and environmental readings are not stored as durable records. No endpoint provides an operational flood warning.
+The API provides local account authentication, persistent community reports, selected-district environmental data, hourly rainfall history, a server-owned synthetic prediction demo, and experimental severity-classification endpoints. SQLite stores local accounts, sessions, and community reports; predictions and environmental readings are not stored as durable records. No endpoint provides an operational flood warning.
 
 - `/auth/*`: local account and session flows.
+- `GET /community/reports`: public feed of stored community reports.
+- `POST /community/reports`: create a report; requires an authenticated account and CSRF token.
 - `GET /environment/{district_id}` and `GET /rainfall-history/{district_id}`: provider estimates and historical rainfall summaries.
 - `POST /predictions`: synthetic fixture only; outputs are explicitly experimental and non-operational.
 - `/severity-predictions*`: experimental classification among already-recorded flood events, not prediction of flood occurrence.
@@ -45,6 +47,9 @@ hashed session tokens. The default local database is `backend/data/auth.sqlite3`
 `AUTH_DATABASE_PATH` can override it. The session cookie is HttpOnly, and the
 frontend never stores session tokens in localStorage.
 
+The same database also stores community reports. See [Community reports](#community-reports)
+for access rules and retention limitations.
+
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `AUTH_DATABASE_PATH` | `backend/data/auth.sqlite3` | SQLite file location |
@@ -58,6 +63,19 @@ This local SQLite setup is an MVP, not production-ready. Before deployment,
 configure persistent storage, HTTPS, `AUTH_COOKIE_SECURE=true`, an appropriate
 SameSite policy, cookie domain, and exact CORS origins. Email verification and
 password reset are unavailable because no mail provider is configured.
+
+## Community reports
+
+Reports are stored in the same SQLite database as local accounts and sessions.
+Submitting requires login and the CSRF token. The public feed returns the
+newest reports (50 by default, at most 100) with the report text's language,
+district, and submission time. Reports are visible to anyone who can access the
+feed and remain marked `unverified`; the system does not review them or send
+them to authorities or emergency responders. Users should not include personal
+or sensitive information.
+Photo uploads are not supported. Back up the SQLite file if these local records
+need to be retained; SQLite storage is intended for this MVP and needs a
+separate deployment review before multi-instance or production use.
 
 ## Selected-district environmental readings
 

@@ -122,7 +122,7 @@ def _token_hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-def _csrf_token(request: Request) -> str:
+def validate_csrf_token(request: Request) -> str:
     cookie = request.cookies.get(CSRF_COOKIE, "")
     header = request.headers.get("x-csrf-token", "")
     if not cookie or not header or not secrets.compare_digest(cookie, header):
@@ -138,7 +138,7 @@ def _set_cookie(response: Response, name: str, value: str, *, http_only: bool, m
         httponly=http_only,
         secure=_cookie_secure(),
         samesite=_cookie_samesite(),
-        path="/auth",
+        path="/",
         domain=_cookie_domain(),
     )
 
@@ -160,14 +160,14 @@ def _issue_session(request: Request, response: Response, user_id: int, csrf: str
     _set_cookie(response, CSRF_COOKIE, csrf, http_only=False, max_age=ttl)
 
 
-def get_current_user(request: Request) -> UserResponse:
+def get_current_user(request: Request, response: Response) -> UserResponse:
     token = request.cookies.get(SESSION_COOKIE)
     if not token:
         raise HTTPException(status_code=401, detail="Authentication required.")
     now = int(time.time())
     with _connection() as connection:
         row = connection.execute(
-            """SELECT users.id, users.email FROM sessions
+            """SELECT users.id, users.email, sessions.expires_at FROM sessions
                JOIN users ON users.id = sessions.user_id
                WHERE sessions.token_hash = ? AND sessions.expires_at > ?""",
             (_token_hash(token), now),
@@ -175,6 +175,9 @@ def get_current_user(request: Request) -> UserResponse:
         connection.execute("DELETE FROM sessions WHERE expires_at <= ?", (now,))
     if row is None:
         raise HTTPException(status_code=401, detail="Authentication required.")
+    # Older sessions were scoped to /auth. Reissue the same token at / so
+    # authenticated requests to /community/reports work without forcing logout.
+    _set_cookie(response, SESSION_COOKIE, token, http_only=True, max_age=row["expires_at"] - now)
     return UserResponse(id=row["id"], email=row["email"])
 
 
@@ -187,7 +190,7 @@ def get_csrf_token(request: Request, response: Response) -> dict[str, str]:
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(credentials: Credentials, request: Request, response: Response) -> UserResponse:
-    csrf = _csrf_token(request)
+    csrf = validate_csrf_token(request)
     password_hash = PASSWORD_HASHER.hash(credentials.password)
     now = int(time.time())
     try:
@@ -207,7 +210,7 @@ def register(credentials: Credentials, request: Request, response: Response) -> 
 
 @router.post("/login", response_model=UserResponse)
 def login(credentials: Credentials, request: Request, response: Response) -> UserResponse:
-    csrf = _csrf_token(request)
+    csrf = validate_csrf_token(request)
     with _connection() as connection:
         row = connection.execute(
             "SELECT id, email, password_hash FROM users WHERE email = ? COLLATE NOCASE",
@@ -232,12 +235,13 @@ def current_user(user: Annotated[UserResponse, Depends(get_current_user)]) -> Us
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(request: Request, response: Response) -> Response:
-    _csrf_token(request)
+    validate_csrf_token(request)
     token = request.cookies.get(SESSION_COOKIE)
     if token:
         with _connection() as connection:
             connection.execute("DELETE FROM sessions WHERE token_hash = ?", (_token_hash(token),))
-    response.delete_cookie(SESSION_COOKIE, path="/auth", domain=_cookie_domain(), secure=_cookie_secure(), httponly=True, samesite=_cookie_samesite())
-    response.delete_cookie(CSRF_COOKIE, path="/auth", domain=_cookie_domain(), secure=_cookie_secure(), httponly=False, samesite=_cookie_samesite())
+    for cookie_path in ("/", "/auth"):
+        response.delete_cookie(SESSION_COOKIE, path=cookie_path, domain=_cookie_domain(), secure=_cookie_secure(), httponly=True, samesite=_cookie_samesite())
+        response.delete_cookie(CSRF_COOKIE, path=cookie_path, domain=_cookie_domain(), secure=_cookie_secure(), httponly=False, samesite=_cookie_samesite())
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
