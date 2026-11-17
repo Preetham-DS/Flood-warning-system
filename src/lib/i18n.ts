@@ -410,6 +410,10 @@ const dict: Dict = {
   "com.loadError": ["Community reports could not be loaded. Try again later.", "ಸಮುದಾಯ ವರದಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."],
   "com.submitError": ["Your report could not be saved. Please try again.", "ನಿಮ್ಮ ವರದಿಯನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."],
   "com.saved": ["Your report was saved. It remains unverified and was not sent to responders.", "ನಿಮ್ಮ ವರದಿಯನ್ನು ಉಳಿಸಲಾಗಿದೆ. ಅದು ಪರಿಶೀಲಿಸದದ್ದಾಗಿದೆ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ತಂಡಗಳಿಗೆ ಕಳುಹಿಸಲಾಗಿಲ್ಲ."],
+  "com.withdraw": ["Withdraw report", "ವರದಿಯನ್ನು ಹಿಂಪಡೆಯಿರಿ"],
+  "com.withdrawConfirm": ["Withdraw this report from the public feed? The record will be retained.", "ಈ ವರದಿಯನ್ನು ಸಾರ್ವಜನಿಕ ಪಟ್ಟಿಯಿಂದ ಹಿಂಪಡೆಯಬೇಕೆ? ದಾಖಲೆಯನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ."],
+  "com.withdrawn": ["Your report was withdrawn from the public feed.", "ನಿಮ್ಮ ವರದಿಯನ್ನು ಸಾರ್ವಜನಿಕ ಪಟ್ಟಿಯಿಂದ ಹಿಂಪಡೆಯಲಾಗಿದೆ."],
+  "com.withdrawError": ["The report could not be withdrawn. Please try again.", "ವರದಿಯನ್ನು ಹಿಂಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."],
   "com.type": ["Issue type", "ಸಮಸ್ಯೆಯ ಬಗೆ"],
   "com.description": ["Description", "ವಿವರಣೆ"],
   "com.descriptionPlaceholder": [

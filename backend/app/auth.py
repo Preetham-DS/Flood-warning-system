@@ -160,10 +160,10 @@ def _issue_session(request: Request, response: Response, user_id: int, csrf: str
     _set_cookie(response, CSRF_COOKIE, csrf, http_only=False, max_age=ttl)
 
 
-def get_current_user(request: Request, response: Response) -> UserResponse:
+def get_optional_current_user(request: Request, response: Response) -> UserResponse | None:
     token = request.cookies.get(SESSION_COOKIE)
     if not token:
-        raise HTTPException(status_code=401, detail="Authentication required.")
+        return None
     now = int(time.time())
     with _connection() as connection:
         row = connection.execute(
@@ -174,11 +174,18 @@ def get_current_user(request: Request, response: Response) -> UserResponse:
         ).fetchone()
         connection.execute("DELETE FROM sessions WHERE expires_at <= ?", (now,))
     if row is None:
-        raise HTTPException(status_code=401, detail="Authentication required.")
+        return None
     # Older sessions were scoped to /auth. Reissue the same token at / so
     # authenticated requests to /community/reports work without forcing logout.
     _set_cookie(response, SESSION_COOKIE, token, http_only=True, max_age=row["expires_at"] - now)
     return UserResponse(id=row["id"], email=row["email"])
+
+
+def get_current_user(request: Request, response: Response) -> UserResponse:
+    user = get_optional_current_user(request, response)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    return user
 
 
 @router.get("/csrf")
