@@ -1,20 +1,19 @@
 # Karnataka Flood Watch
 
-A frontend prototype for flood-risk communication and community response focused on Karnataka.
+A flood-safety and community-response application focused on Karnataka. The repository has one application at its root: a TanStack Start frontend and a Python FastAPI backend.
 
-The full project and product brief—including its requirements, design direction, and prototype scope—is in [docs/project-brief.md](docs/project-brief.md).
+The product brief is in [docs/project-brief.md](docs/project-brief.md). Developer setup and route guidance are in [backend/README.md](backend/README.md) and [docs/routing-conventions.md](docs/routing-conventions.md).
 
-**Demonstration data:** Prediction probabilities, risk levels, rainfall, water levels, and other environmental readings currently shown in the app are fictional demonstration values, not live measurements or operational flood warnings.
+**Data and model status:** Environmental readings are provider estimates for representative points, not district-wide station observations. `POST /predictions` uses synthetic fixtures and arbitrary demo rules. The experimental severity classifier concerns severity among recorded flood events; it does not predict whether flooding will occur and is not an operational warning. Its current local inference is failing because the checked-in artifact and installed scikit-learn versions are incompatible. Do not rely on or present model output as real flood-risk guidance.
+
 ## Development
 
-### Quickstart
+### Frontend
 
 Requirements: Node.js and npm.
 
 ```sh
-git clone https://github.com/Preetham-DS/Flood-warning-system.git
-cd Flood-warning-system
-npm install
+npm ci
 npm run dev
 ```
 
@@ -30,14 +29,12 @@ npm run dev
 | `npm run typecheck` | Run the TypeScript compiler without emitting files. |
 | `npm run format` | Format the repository with Prettier. This writes files. |
 
-### npm release-age safeguard
+The project delays installing newly published npm packages for one day. The safeguard requires npm 11.10.0 or newer.
 
-The project delays installing newly published package versions for one day. This safeguard requires npm 11.10.0 or newer; do not rely on earlier npm versions to enforce it.
+### Backend
+
+See [backend setup and run instructions](backend/README.md). It covers authentication, environmental readings, rainfall history, synthetic predictions, and the experimental severity endpoints. The model artifact compatibility and provenance issues must be resolved before attempting severity inference.
 
 ### Runtime and deployment
 
-The app uses TanStack Start with a project-owned Vite configuration. It enables React, Tailwind CSS, TypeScript path aliases, and Nitro for builds, using the Cloudflare module preset as the current default. `src/server.ts` wraps the TanStack Start server entry. The repository does not identify a confirmed deployment environment or live deployment, so the actual deployment target is unknown.
-
-### Backend scaffold
-
-The separate Python backend currently provides `GET /health` and `POST /predictions`. Prediction results use server-owned synthetic/demo fixture data and experimental demo rules; they are not real-world flood predictions or operational warnings. See [backend setup and run instructions](backend/README.md).
+The frontend uses TanStack Start, React, Tailwind CSS, and Nitro with a Cloudflare module build preset. The repository does not identify a confirmed deployment environment or live deployment; the deployment target is unknown.

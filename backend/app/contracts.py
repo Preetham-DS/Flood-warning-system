@@ -97,3 +97,20 @@ class EnvironmentalDataResponse(StrictModel):
     precipitation: EnvironmentalReading
     river_level_kind: Literal["station_observation"] = "station_observation"
     river_level: EnvironmentalReading
+
+
+class SeverityPredictionRequest(StrictModel):
+    # Raw feature values matching the INDOFLOODS training columns.
+    features: dict[str, object]
+    threshold: float = Field(default=0.35, gt=0, lt=1)
+
+
+class SeverityPredictionResponse(StrictModel):
+    predicted_class: Literal[0, 1]
+    predicted_severity: Literal["Flood", "Severe Flood"]
+    flood_probability: float
+    severe_flood_probability: float
+    threshold: float
+    model_status: Literal["experimental"]
+    scope: str
+    operational_use: Literal[False] = False
