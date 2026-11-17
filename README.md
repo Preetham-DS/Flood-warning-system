@@ -6,6 +6,8 @@ The product brief is in [docs/project-brief.md](docs/project-brief.md). Develope
 
 **Data and model status:** Environmental readings are provider estimates for representative points, not district-wide station observations. `POST /predictions` uses synthetic fixtures and arbitrary demo rules. The experimental severity classifier concerns severity among recorded flood events; it does not predict whether flooding will occur and is not an operational warning. Its current local inference is failing because the checked-in artifact and installed scikit-learn versions are incompatible. Do not rely on or present model output as real flood-risk guidance.
 
+Community reports are stored in the local SQLite database, visible in the public Community feed, and require a signed-in account to submit. They remain unverified and are not sent to emergency responders; users should not include personal or sensitive information.
+
 ## Development
 
 ### Frontend

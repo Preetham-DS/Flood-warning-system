@@ -11,10 +11,7 @@ import {
 import { type RiskLevel } from "@/data/karnataka-demo-data";
 import { getKarnatakaDistrict, type KarnatakaDistrict } from "@/data/karnataka-districts";
 import {
-  initialReports,
   type AppNotification,
-  type CommunityReport,
-  type ReportType,
 } from "@/data/flood-demo-service";
 import { translate, type Lang } from "@/lib/i18n";
 
@@ -48,14 +45,6 @@ interface AppState {
   markRead: (id: string) => void;
   markAllRead: () => void;
 
-  reports: CommunityReport[];
-  addReport: (input: {
-    type: ReportType;
-    area: string;
-    description: string;
-    districtId: string;
-  }) => void;
-  confirmReport: (id: string) => void;
 }
 
 // Kept on globalThis so duplicated module instances (from different chunks)
@@ -76,7 +65,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [alertsEnabled, setAlertsEnabled] = useState(true);
   const [minAlertLevel, setMinAlertLevel] = useState<RiskLevel>("MODERATE");
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [reports, setReports] = useState<CommunityReport[]>(initialReports);
   const [hydrated, setHydrated] = useState(false);
 
   // Restore session preferences after hydration (avoids SSR mismatch).
@@ -170,50 +158,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }, []);
 
-  const addReport = useCallback(
-    ({
-      type,
-      area: reportArea,
-      description,
-      districtId: rDistrict,
-    }: {
-      type: ReportType;
-      area: string;
-      description: string;
-      districtId: string;
-    }) => {
-      const d = getKarnatakaDistrict(rDistrict);
-      if (!d) return;
-      setReports((prev) => [
-        {
-          id: `r-${Date.now()}`,
-          type,
-          areaEn: `${reportArea.trim() || d.name}, ${d.name}`,
-          areaKn: `${reportArea.trim() || d.nameKn || d.name}, ${d.nameKn || d.name}`,
-          districtId: rDistrict,
-          descriptionEn: description,
-          descriptionKn: description,
-          minutesAgo: 0,
-          confirmations: 0,
-          confirmedByMe: false,
-          verified: false,
-        },
-        ...prev,
-      ]);
-    },
-    [],
-  );
-
-  const confirmReport = useCallback((id: string) => {
-    setReports((prev) =>
-      prev.map((r) =>
-        r.id === id && !r.confirmedByMe
-          ? { ...r, confirmations: r.confirmations + 1, confirmedByMe: true }
-          : r,
-      ),
-    );
-  }, []);
-
   const value = useMemo<AppState>(
     () => ({
       lang,
@@ -247,9 +191,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       unreadCount: notifications.filter((n) => !n.read).length,
       markRead,
       markAllRead,
-      reports,
-      addReport,
-      confirmReport,
     }),
     [
       lang,
@@ -267,9 +208,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notifications,
       markRead,
       markAllRead,
-      reports,
-      addReport,
-      confirmReport,
     ],
   );
 
