@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type ComponentProps, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { KeyRound, UserRound } from "lucide-react";
+import { Eye, EyeOff, KeyRound, UserRound } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,53 @@ import { Label } from "@/components/ui/label";
 import { AuthApiError } from "@/lib/auth-api";
 import { useAuth } from "@/lib/auth-state";
 import { useApp } from "@/lib/app-state";
+
+function PasswordInput(props: ComponentProps<typeof Input>) {
+  const { t } = useApp();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!visible) return;
+    const hidePassword = () => setVisible(false);
+    window.addEventListener("pointerup", hidePassword);
+    window.addEventListener("pointercancel", hidePassword);
+    window.addEventListener("blur", hidePassword);
+    return () => {
+      window.removeEventListener("pointerup", hidePassword);
+      window.removeEventListener("pointercancel", hidePassword);
+      window.removeEventListener("blur", hidePassword);
+    };
+  }, [visible]);
+
+  return (
+    <div className="relative">
+      <Input
+        {...props}
+        type={visible ? "text" : "password"}
+        className={`${props.className ?? ""} pr-12`}
+      />
+      <button
+        type="button"
+        aria-label={t(visible ? "auth.hidePassword" : "auth.showPassword")}
+        aria-pressed={visible}
+        className="absolute inset-y-0 right-1 flex w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onPointerDown={() => setVisible(true)}
+        onPointerUp={() => setVisible(false)}
+        onPointerCancel={() => setVisible(false)}
+        onKeyDown={(event) => {
+          if (event.key === " " || event.key === "Enter") {
+            event.preventDefault();
+            setVisible(true);
+          }
+        }}
+        onKeyUp={() => setVisible(false)}
+        onBlur={() => setVisible(false)}
+      >
+        {visible ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
 
 export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const { t } = useApp();
@@ -86,13 +133,12 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="auth-password">{t("auth.password")}</Label>
-                  <Input
+                  <PasswordInput
                     id="auth-password"
                     name="password"
-                    type="password"
                     autoComplete={isRegister ? "new-password" : "current-password"}
                     required
-                    minLength={12}
+                    minLength={6}
                     maxLength={128}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
@@ -102,13 +148,12 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
                 {isRegister && (
                   <div className="space-y-2">
                     <Label htmlFor="auth-confirm-password">{t("auth.confirmPassword")}</Label>
-                    <Input
+                    <PasswordInput
                       id="auth-confirm-password"
                       name="confirmPassword"
-                      type="password"
                       autoComplete="new-password"
                       required
-                      minLength={12}
+                      minLength={6}
                       maxLength={128}
                       value={confirmPassword}
                       onChange={(event) => setConfirmPassword(event.target.value)}

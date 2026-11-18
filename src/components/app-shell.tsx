@@ -167,7 +167,7 @@ function DesktopBrand() {
   return (
     <Link to="/" className="flex items-center gap-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#009688] font-bold text-white text-xs">
-        FW
+        <Waves className="size-5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
         <span className="block truncate text-sm font-semibold text-white leading-tight">
