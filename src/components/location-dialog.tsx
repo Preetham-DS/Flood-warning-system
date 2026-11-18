@@ -22,8 +22,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { getDistrict, type RiskLevel } from "@/data/karnataka-demo-data";
+import { type RiskLevel } from "@/data/karnataka-demo-data";
 import { getKarnatakaDistrict, karnatakaDistricts } from "@/data/karnataka-districts";
+import { karnatakaTaluks } from "@/data/karnataka-taluks";
 import { useApp } from "@/lib/app-state";
 
 export function LocationDialog({ trigger }: { trigger: ReactNode }) {
@@ -45,7 +46,7 @@ export function LocationDialog({ trigger }: { trigger: ReactNode }) {
   const [draftTaluk, setDraftTaluk] = useState(taluk ?? "");
   const [draftArea, setDraftArea] = useState(area ?? "");
 
-  const talukOptions = getDistrict(draftDistrict)?.taluks ?? [];
+  const talukOptions = karnatakaTaluks[draftDistrict] ?? [];
 
   const save = () => {
     if (!getKarnatakaDistrict(draftDistrict)) {
