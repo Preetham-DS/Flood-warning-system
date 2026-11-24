@@ -1,3 +1,5 @@
+import { getApiBase } from "@/lib/api-base";
+
 export type EnvironmentalStatus = "available" | "stale" | "unavailable" | "unverified" | "error";
 
 export interface EnvironmentalReading {
@@ -37,17 +39,12 @@ export interface EnvironmentalData {
   river_level: EnvironmentalReading;
 }
 
-const API_BASE_URL = (import.meta.env["VITE_API_BASE_URL"] || "http://127.0.0.1:8000").replace(
-  /\/+$/,
-  "",
-);
-
 export async function fetchEnvironmentalData(
   districtId: string,
   signal: AbortSignal,
 ): Promise<EnvironmentalData> {
   const response = await fetch(
-    `${API_BASE_URL}/environment/${encodeURIComponent(districtId)}`,
+    `${getApiBase()}/environment/${encodeURIComponent(districtId)}`,
     {
       method: "GET",
       headers: { Accept: "application/json" },
@@ -57,4 +54,29 @@ export async function fetchEnvironmentalData(
   );
   if (!response.ok) throw new Error("Environmental data request failed.");
   return (await response.json()) as EnvironmentalData;
+}
+
+export interface RainfallSummary {
+  last_24_hours_mm: number;
+  last_72_hours_mm: number;
+  last_7_days_mm: number;
+}
+
+export async function fetchRainfallHistory(
+  districtId: string,
+  signal: AbortSignal,
+): Promise<RainfallSummary> {
+  const response = await fetch(
+    `${getApiBase()}/rainfall-history/${encodeURIComponent(districtId)}`,
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      credentials: "omit",
+      signal,
+    },
+  );
+  if (!response.ok) throw new Error("Rainfall history request failed.");
+  const data = (await response.json()) as { rainfall_summary?: RainfallSummary };
+  if (!data.rainfall_summary) throw new Error("Rainfall history response was incomplete.");
+  return data.rainfall_summary;
 }

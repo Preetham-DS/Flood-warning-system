@@ -1,4 +1,5 @@
-import { AuthApiError, fetchCsrfToken, getApiBase } from "@/lib/auth-api";
+import { AuthApiError, fetchCsrfToken } from "@/lib/auth-api";
+import { getApiBase } from "@/lib/api-base";
 
 export type CommunityReportType =
   | "floodedRoad"

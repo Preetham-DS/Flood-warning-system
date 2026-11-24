@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   fetchEnvironmentalData,
   type EnvironmentalData,
@@ -9,6 +9,11 @@ export function useEnvironmentalData(districtId: string) {
   const [data, setData] = useState<EnvironmentalData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [requestVersion, setRequestVersion] = useState(0);
+
+  const retry = useCallback(() => {
+    setRequestVersion((version) => version + 1);
+  }, []);
 
   useEffect(() => {
     if (!districtId) {
@@ -46,7 +51,7 @@ export function useEnvironmentalData(districtId: string) {
       active = false;
       controller.abort();
     };
-  }, [districtId]);
+  }, [districtId, requestVersion]);
 
-  return { data, loading, error };
+  return { data, loading, error, retry };
 }

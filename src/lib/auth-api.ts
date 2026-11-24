@@ -1,10 +1,4 @@
-const configuredApiBase = import.meta.env["VITE_API_BASE_URL"]?.replace(/\/$/, "");
-
-export function getApiBase() {
-  if (configuredApiBase) return configuredApiBase;
-  const host = typeof window === "undefined" ? "127.0.0.1" : window.location.hostname;
-  return `http://${host}:8000`;
-}
+import { getApiBase } from "@/lib/api-base";
 
 export interface AuthUser {
   id: number;

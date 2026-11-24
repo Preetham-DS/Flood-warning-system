@@ -1,3 +1,4 @@
+import { getApiBase } from "@/lib/api-base";
 
 export interface SeverityPredictionResponse {
   predicted_class: number;
@@ -15,7 +16,7 @@ export async function predictFloodSeverity(
   threshold = 0.35
 ): Promise<SeverityPredictionResponse> {
   const response = await fetch(
-    "http://127.0.0.1:8000/severity-predictions",
+    `${getApiBase()}/severity-predictions`,
     {
       method: "POST",
       headers: {

@@ -5,9 +5,11 @@ import { AppShell } from "@/components/app-shell";
 import { LocationDialog } from "@/components/location-dialog";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/app-state";
-
+import { fetchRainfallHistory, type RainfallSummary } from "@/lib/environment-api";
 import { useEnvironmentalData } from "@/lib/use-environmental-data";
-import { useEffect, useState } from "react"; export const Route = createFileRoute("/")({
+import { useEffect, useState } from "react";
+
+export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Flood Safety Overview — FloodWatch" },
@@ -29,63 +31,60 @@ import { useEffect, useState } from "react"; export const Route = createFileRout
 
 function HomePage() {
   const { t, lang, selectedDistrict, districtId } = useApp();
-  type RainfallSummary = {
-    last_24_hours_mm: number;
-    last_72_hours_mm: number;
-    last_7_days_mm: number;
-  };
-
   const [rainfallSummary, setRainfallSummary] =
     useState<RainfallSummary | null>(null);
-
   const [rainfallHistoryLoading, setRainfallHistoryLoading] =
     useState(false);
+  const [rainfallHistoryError, setRainfallHistoryError] = useState(false);
+  const [rainfallHistoryRequest, setRainfallHistoryRequest] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadRainfallHistory() {
-      setRainfallHistoryLoading(true);
+    if (!districtId) {
       setRainfallSummary(null);
-
-      try {
-
-
-        const response = await fetch(
-          `http://127.0.0.1:8000/rainfall-history/${encodeURIComponent(districtId)}`
-        );
-
-        if (!response.ok) {
-          throw new Error("Rainfall history request failed");
-        }
-
-        const data = await response.json();
-
-        if (!cancelled) {
-          setRainfallSummary(data.rainfall_summary ?? null);
-        }
-      } catch {
-        if (!cancelled) {
-          setRainfallSummary(null);
-        }
-      } finally {
-        if (!cancelled) {
-          setRainfallHistoryLoading(false);
-        }
-      }
+      setRainfallHistoryError(false);
+      setRainfallHistoryLoading(false);
+      return;
     }
 
-    if (districtId) {
-      loadRainfallHistory();
-    }
+    const controller = new AbortController();
+    let active = true;
+    setRainfallHistoryLoading(true);
+    setRainfallSummary(null);
+    setRainfallHistoryError(false);
+
+    fetchRainfallHistory(districtId, controller.signal)
+      .then((summary) => {
+        if (active) setRainfallSummary(summary);
+      })
+      .catch(() => {
+        if (active && !controller.signal.aborted) {
+          setRainfallHistoryError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setRainfallHistoryLoading(false);
+      });
 
     return () => {
-      cancelled = true;
+      active = false;
+      controller.abort();
     };
-  }, [districtId]);
+  }, [districtId, rainfallHistoryRequest]);
 
-  const { data: environmentalData, loading: environmentalLoading, error: environmentalError } =
+  const {
+    data: environmentalData,
+    loading: environmentalLoading,
+    error: environmentalError,
+    retry: retryEnvironmental,
+  } =
     useEnvironmentalData(selectedDistrict?.id ?? "");
+  const canRetryPrecipitation =
+    Boolean(environmentalError || environmentalData?.precipitation.status === "error") &&
+    !environmentalLoading;
+  const canRetryRiver =
+    !environmentalError &&
+    environmentalData?.river_level.status === "error" &&
+    !environmentalLoading;
   const [severityResult, setSeverityResult] = useState<
     Awaited<ReturnType<typeof predictFloodSeverity>> | null
   >(null);
@@ -217,33 +216,38 @@ function HomePage() {
 
             <p className="mt-2 text-2xl font-bold text-slate-700 dark:text-slate-200">
               {environmentalLoading
-                ? "Loading..."
+                ? t("common.loading")
                 : environmentalError
-                  ? "Unavailable"
+                  ? t("home.notAvailable")
                   : environmentalData?.precipitation.status === "available" ||
                     environmentalData?.precipitation.status === "stale"
                     ? `${environmentalData.precipitation.value ?? "—"} ${environmentalData.precipitation.unit ?? "mm"}`
-                    : "Unavailable"}
+                    : t("home.notAvailable")}
             </p>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              {environmentalError
-                ? "Could not retrieve environmental data."
+              {environmentalError || environmentalData?.precipitation.status === "error"
+                ? t("home.environmentError")
                 : environmentalData?.precipitation.note ??
                 "Select a district to check precipitation data."}
             </p>
+            {canRetryPrecipitation && (
+              <Button type="button" variant="outline" onClick={retryEnvironmental}>
+                {t("area.retryReadings")}
+              </Button>
+            )}
 
             <div className="mt-4 grid grid-cols-3 gap-2">
               {[
                 {
-                  label: "24 hours",
+                  label: t("home.rainfall24"),
                   value: rainfallSummary?.last_24_hours_mm,
                 },
                 {
-                  label: "72 hours",
+                  label: t("home.rainfall72"),
                   value: rainfallSummary?.last_72_hours_mm,
                 },
                 {
-                  label: "7 days",
+                  label: t("home.rainfall7days"),
                   value: rainfallSummary?.last_7_days_mm,
                 },
               ].map((item) => (
@@ -256,14 +260,26 @@ function HomePage() {
                   </p>
                   <p className="mt-1 font-semibold text-slate-700 dark:text-slate-200">
                     {rainfallHistoryLoading
-                      ? "Loading..."
+                      ? t("common.loading")
                       : item.value != null
                         ? `${item.value} mm`
-                        : "Unavailable"}
+                        : t("home.notAvailable")}
                   </p>
                 </div>
               ))}
             </div>
+            {rainfallHistoryError && (
+              <div className="mt-3 space-y-2" role="alert">
+                <p className="text-sm text-destructive">{t("home.rainfallHistoryError")}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setRainfallHistoryRequest((request) => request + 1)}
+                >
+                  {t("area.retryReadings")}
+                </Button>
+              </div>
+            )}
 
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               Estimated rainfall at one representative point, not district-wide
@@ -281,21 +297,26 @@ function HomePage() {
 
           <p className="mt-2 text-2xl font-bold text-slate-700 dark:text-slate-200">
             {environmentalLoading
-              ? "Loading..."
+              ? t("common.loading")
               : environmentalError
-                ? "Unavailable"
+                ? t("home.notAvailable")
                 : environmentalData?.river_level.status === "available"
                   ? `${environmentalData.river_level.value ?? "—"} ${environmentalData.river_level.unit ?? ""}`
                   : environmentalData?.river_level.status === "unverified"
-                    ? "Reading unverified"
-                    : "No verified reading"}
+                    ? t("area.statusUnverified")
+                    : t("home.noReading")}
           </p>
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {environmentalError
-              ? "Could not retrieve river-level data."
+            {environmentalError || environmentalData?.river_level.status === "error"
+              ? t("home.environmentError")
               : environmentalData?.river_level.note ??
               "Select a district to check river-level data."}
           </p>
+          {canRetryRiver && (
+            <Button type="button" variant="outline" onClick={retryEnvironmental}>
+              {t("area.retryReadings")}
+            </Button>
+          )}
 
         </div>
       </div>
@@ -480,20 +501,25 @@ function HomePage() {
         </p>
         <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
           {environmentalLoading
-            ? "Loading..."
+            ? t("common.loading")
             : environmentalError
-              ? "Unavailable"
+              ? t("home.notAvailable")
               : environmentalData?.precipitation.status === "available" ||
                 environmentalData?.precipitation.status === "stale"
                 ? `${environmentalData.precipitation.value ?? "—"} ${environmentalData.precipitation.unit ?? "mm"}`
-                : "Unavailable"}
+                : t("home.notAvailable")}
         </p>
         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
           {environmentalData?.precipitation.note ??
-            (environmentalError
-              ? "Could not retrieve environmental data."
+            (environmentalError || environmentalData?.precipitation.status === "error"
+              ? t("home.environmentError")
               : "Select a district to check precipitation data.")}
         </p>
+        {canRetryPrecipitation && (
+          <Button type="button" variant="outline" className="mt-3" onClick={retryEnvironmental}>
+            {t("area.retryReadings")}
+          </Button>
+        )}
       </div>
 
       <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-card">
@@ -502,22 +528,63 @@ function HomePage() {
         </p>
         <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
           {environmentalLoading
-            ? "Loading..."
+            ? t("common.loading")
             : environmentalError
-              ? "Unavailable"
+              ? t("home.notAvailable")
               : environmentalData?.river_level.status === "available"
                 ? `${environmentalData.river_level.value ?? "—"} ${environmentalData.river_level.unit ?? ""}`
                 : environmentalData?.river_level.status === "unverified"
-                  ? "Reading unverified"
-                  : "No verified reading"}
+                  ? t("area.statusUnverified")
+                  : t("home.noReading")}
         </p>
         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
           {environmentalData?.river_level.note ??
-            (environmentalError
-              ? "Could not retrieve river-level data."
+            (environmentalError || environmentalData?.river_level.status === "error"
+              ? t("home.environmentError")
               : "Select a district to check river-level data.")}
         </p>
+        {canRetryRiver && (
+          <Button type="button" variant="outline" className="mt-3" onClick={retryEnvironmental}>
+            {t("area.retryReadings")}
+          </Button>
+        )}
       </div>
+    </div>
+
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-card">
+      <h2 className="font-semibold text-slate-900 dark:text-white">
+        {t("home.rainfallHistory")}
+      </h2>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {[
+          { label: t("home.rainfall24"), value: rainfallSummary?.last_24_hours_mm },
+          { label: t("home.rainfall72"), value: rainfallSummary?.last_72_hours_mm },
+          { label: t("home.rainfall7days"), value: rainfallSummary?.last_7_days_mm },
+        ].map((item) => (
+          <div key={item.label} className="rounded-lg bg-slate-100 p-2 dark:bg-slate-800">
+            <p className="text-xs text-slate-500 dark:text-slate-400">{item.label}</p>
+            <p className="mt-1 font-semibold text-slate-700 dark:text-slate-200">
+              {rainfallHistoryLoading
+                ? t("common.loading")
+                : item.value != null
+                  ? `${item.value} mm`
+                  : t("home.notAvailable")}
+            </p>
+          </div>
+        ))}
+      </div>
+      {rainfallHistoryError && (
+        <div className="mt-3 space-y-2" role="alert">
+          <p className="text-sm text-destructive">{t("home.rainfallHistoryError")}</p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setRainfallHistoryRequest((request) => request + 1)}
+          >
+            {t("area.retryReadings")}
+          </Button>
+        </div>
+      )}
     </div>
 
 

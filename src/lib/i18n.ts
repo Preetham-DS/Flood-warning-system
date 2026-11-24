@@ -548,6 +548,18 @@ const dict: Dict = {
   "home.notAvailable": ["Not available", "ಲಭ್ಯವಿಲ್ಲ"],
   "home.noVerifiedRisk": ["No verified risk update", "ಯಾವುದೇ ಪರಿಶೀಲಿಸಿದ ಅಪಾಯ ನವೀಕರಣವಿಲ್ಲ"],
   "home.rainfall": ["RAINFALL", "ಮಳೆ"],
+  "home.rainfallHistory": ["Rainfall history", "ಮಳೆಯ ಇತಿಹಾಸ"],
+  "home.rainfall24": ["24 hours", "24 ಗಂಟೆಗಳು"],
+  "home.rainfall72": ["72 hours", "72 ಗಂಟೆಗಳು"],
+  "home.rainfall7days": ["7 days", "7 ದಿನಗಳು"],
+  "home.environmentError": [
+    "Could not retrieve environmental readings. Try again.",
+    "ಪರಿಸರದ ಮಾಪನಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  ],
+  "home.rainfallHistoryError": [
+    "Rainfall history could not be loaded. Try again.",
+    "ಮಳೆಯ ಇತಿಹಾಸವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  ],
   "home.noReading": ["No reading", "ಮಾಪನವಿಲ್ಲ"],
   "home.verifiedNotConnected": ["Verified data not connected", "ಪರಿಶೀಲಿಸಿದ ಡೇಟಾ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ"],
   "home.riverLevel": ["RIVER LEVEL", "ನದಿಯ ಮಟ್ಟ"],

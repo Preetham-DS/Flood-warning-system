@@ -19,6 +19,7 @@ import {
   karnatakaDistricts,
 } from "@/data/karnataka-districts";
 import { useApp } from "@/lib/app-state";
+import { getApiBase } from "@/lib/api-base";
 import {
   predictFloodSeverity,
   type SeverityPredictionResponse,
@@ -66,7 +67,7 @@ function PredictionsPage() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/severity-predictions/auto/${encodeURIComponent(activeId)}`
+        `${getApiBase()}/severity-predictions/auto/${encodeURIComponent(activeId)}`
       );
 
       const data = await response.json();

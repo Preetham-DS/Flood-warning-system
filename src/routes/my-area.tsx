@@ -135,6 +135,7 @@ function MyAreaPage() {
                 reading={environment.precipitation}
                 t={t}
                 kind="precipitation"
+                onRetry={() => setRetryCount((count) => count + 1)}
               />
               <EnvironmentalReadingCard
                 title={t("area.riverLevel")}
@@ -197,11 +198,13 @@ function EnvironmentalReadingCard({
   reading,
   t,
   kind,
+  onRetry,
 }: {
   title: string;
   reading: EnvironmentalReading;
   t: (key: string, vars?: Record<string, string | number>) => string;
   kind: "precipitation" | "river";
+  onRetry?: () => void;
 }) {
   const statusKey = {
     available: "area.statusAvailable",
@@ -243,6 +246,11 @@ function EnvironmentalReadingCard({
         )}
         {kind === "precipitation" && (
           <p className="text-sm text-muted-foreground">{t("area.modelEstimate")}</p>
+        )}
+        {kind === "precipitation" && reading.status === "error" && onRetry && (
+          <Button type="button" variant="outline" onClick={onRetry}>
+            {t("area.retryReadings")}
+          </Button>
         )}
         {reading.station && (
           <div className="text-sm text-muted-foreground">
