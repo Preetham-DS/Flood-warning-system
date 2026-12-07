@@ -158,8 +158,8 @@ const dict: Dict = {
   // map page
   "map.title": ["Karnataka District Map", "ಕರ್ನಾಟಕ ಜಿಲ್ಲಾ ನಕ್ಷೆ"],
   "map.subtitle": [
-    "Explore Karnataka's district boundaries and select a district. Verified risk and environmental data are not connected yet.",
-    "ಕರ್ನಾಟಕದ ಜಿಲ್ಲೆಗಳ ಗಡಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಪರಿಶೀಲಿಸಿದ ಅಪಾಯ ಮತ್ತು ಪರಿಸರದ ಮಾಹಿತಿ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+    "Explore Karnataka's district boundaries and selected-area weather or river readings. These points do not establish district-wide flood risk.",
+    "ಕರ್ನಾಟಕದ ಜಿಲ್ಲೆಗಳ ಗಡಿಗಳು ಮತ್ತು ಆಯ್ದ ಸ್ಥಳದ ಹವಾಮಾನ ಅಥವಾ ನದಿ ಮಾಪನಗಳನ್ನು ನೋಡಿ. ಈ ಬಿಂದುಗಳು ಜಿಲ್ಲೆಯಾದ್ಯಂತದ ಪ್ರವಾಹ ಅಪಾಯವನ್ನು ನಿರ್ಧರಿಸುವುದಿಲ್ಲ.",
   ],
   "map.verifiedDataUnavailable": [
     "Verified risk and environmental data are not connected yet.",
@@ -175,6 +175,13 @@ const dict: Dict = {
   "map.setAsMyArea": ["Set as my area", "ನನ್ನ ಪ್ರದೇಶವಾಗಿ ಹೊಂದಿಸಿ"],
   "map.expectedWindow": ["Expected risk window", "ನಿರೀಕ್ಷಿತ ಅಪಾಯದ ಅವಧಿ"],
   "map.districts": ["Districts", "ಜಿಲ್ಲೆಗಳು"],
+  "map.searchDistrict": ["Search districts", "ಜಿಲ್ಲೆಗಳನ್ನು ಹುಡುಕಿ"],
+  "map.noDistrictMatch": ["No matching districts.", "ಹೊಂದಾಣಿಕೆಯ ಜಿಲ್ಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ."],
+  "map.mapKey": ["Map key", "ನಕ್ಷೆ ಸೂಚಿ"],
+  "map.selectedKey": ["Selected district", "ಆಯ್ಕೆಮಾಡಿದ ಜಿಲ್ಲೆ"],
+  "map.rainPointKey": ["Representative weather point", "ಪ್ರತಿನಿಧಿ ಹವಾಮಾನ ಬಿಂದು"],
+  "map.stationPointKey": ["CWC station location", "CWC ಕೇಂದ್ರದ ಸ್ಥಳ"],
+  "map.dataPoints": ["Environmental data locations", "ಪರಿಸರದ ಮಾಹಿತಿ ಸ್ಥಳಗಳು"],
 
   // predictions
   "pred.title": ["Flood Predictions", "ಪ್ರವಾಹದ ಮುನ್ಸೂಚನೆಗಳು"],
