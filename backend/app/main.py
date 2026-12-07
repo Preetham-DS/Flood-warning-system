@@ -1,7 +1,11 @@
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from app.local_env import load_local_env
+
+load_local_env()
+
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import date, datetime, timezone
 
@@ -9,14 +13,16 @@ from app.severity_features import prepare_historical_static_features
 from app.gauge_lookup import find_nearest_karnataka_gauge
 from app.contracts import (
     EnvironmentalDataResponse, PredictionRequest, PredictionResponse,
-    SeverityPredictionRequest, SeverityPredictionResponse,
+    FloodForecastResponse, SeverityPredictionRequest, SeverityPredictionResponse,
 )
 from app.demo_pipeline import predict_demo
 from app.environmental_data import (
     DistrictGeometryError,
+    ProviderError,
     UnknownDistrict,
     get_environmental_data,
 )
+from app.flood_forecast import get_flood_forecast
 from app.fixture_store import FIXTURE_ERROR_DETAIL, FixtureDataError, load_fixture_case
 from app.severity_model import predict_severity
 from app.auth import initialize_auth_database, router as auth_router
@@ -24,13 +30,25 @@ from app.community_reports import (
     initialize_community_reports_database,
     router as community_reports_router,
 )
+from app.notifications import initialize_notifications_database, router as notifications_router
 from app.rainfall_history import summarize_past_rainfall
+from app.high_flow_replay import (
+    ReplayCaseUnavailable,
+    UnknownPilotStation,
+    pilot_station_catalog,
+    predict_historical_replay,
+)
+from app.official_alerts import SACHETUnavailable, get_official_alerts
+from app.contracts import OfficialAlertsResponse
+from app.contracts import CwcDistrictForecastResponse
+from app.cwc_forecast import CwcForecastUnavailable, get_cwc_district_forecast
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     initialize_auth_database()
     initialize_community_reports_database()
+    initialize_notifications_database()
     yield
 
 
@@ -61,18 +79,72 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Accept", "Content-Type", "X-CSRF-Token"],
 )
 
 app.include_router(auth_router)
 app.include_router(community_reports_router)
+app.include_router(notifications_router)
 
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/alerts/official", response_model=OfficialAlertsResponse)
+def get_official_flood_alerts(district_id: str | None = Query(default=None)) -> OfficialAlertsResponse:
+    """Relay current flood-related Karnataka headlines from NDMA SACHET."""
+    try:
+        return get_official_alerts(district_id)
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Unknown district ID.") from error
+    except SACHETUnavailable as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Official alerts are temporarily unavailable. Check NDMA SACHET directly.",
+        ) from error
+
+
+@app.get("/flood-forecast/cwc/{district_id}", response_model=CwcDistrictForecastResponse)
+def get_cwc_official_flood_forecast(district_id: str) -> CwcDistrictForecastResponse:
+    """Return official CWC station forecasts for a matching Karnataka district."""
+    try:
+        return get_cwc_district_forecast(district_id)
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Unknown district ID.") from error
+    except CwcForecastUnavailable as error:
+        raise HTTPException(
+            status_code=503,
+            detail="The official CWC flood forecast is temporarily unavailable.",
+        ) from error
+
+
+@app.get("/research/high-flow/stations")
+def get_high_flow_replay_stations() -> dict:
+    """List gauges supported by the non-operational historical replay."""
+    return pilot_station_catalog()
+
+
+@app.get("/research/high-flow/replay")
+def get_high_flow_replay(
+    station: str = Query(..., min_length=1),
+    origin_date: date = Query(...),
+) -> dict:
+    """Replay a held-out historical high-flow proxy case for one pilot gauge."""
+    try:
+        return predict_historical_replay(station.strip(), origin_date)
+    except UnknownPilotStation as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except ReplayCaseUnavailable as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except Exception as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Historical replay data or model is temporarily unavailable.",
+        ) from error
 
 
 @app.get("/environment/{district_id}", response_model=EnvironmentalDataResponse)
@@ -85,6 +157,19 @@ def get_environment(district_id: str) -> EnvironmentalDataResponse:
         raise HTTPException(
             status_code=503,
             detail="District representative-point data is unavailable or invalid.",
+        ) from error
+
+
+@app.get("/flood-forecast/{district_id}", response_model=FloodForecastResponse)
+def get_district_flood_forecast(district_id: str) -> FloodForecastResponse:
+    try:
+        return get_flood_forecast(district_id)
+    except UnknownDistrict as error:
+        raise HTTPException(status_code=404, detail="Unknown district ID.") from error
+    except (DistrictGeometryError, ProviderError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="The river-discharge forecast is temporarily unavailable.",
         ) from error
 
 

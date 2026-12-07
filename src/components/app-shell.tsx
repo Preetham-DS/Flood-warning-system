@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import {
   Activity,
   AlertCircle,
-  BarChart3,
   BellRing,
   CircleDot,
   Crosshair,
@@ -39,7 +38,6 @@ const navItems = [
   { to: "/my-area", labelKey: "nav.myArea", icon: MapPin },
   { to: "/community", labelKey: "nav.community", icon: Users },
   { to: "/emergency", labelKey: "nav.emergency", icon: LifeBuoy },
-  { to: "/insights", labelKey: "nav.insights", icon: BarChart3 },
   { to: "/about", labelKey: "nav.about", icon: Info },
 ] as const;
 

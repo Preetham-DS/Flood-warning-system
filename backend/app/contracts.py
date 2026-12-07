@@ -99,6 +99,89 @@ class EnvironmentalDataResponse(StrictModel):
     river_level: EnvironmentalReading
 
 
+class ForecastGridPoint(StrictModel):
+    latitude: float
+    longitude: float
+
+
+class DailyRiverDischargeForecast(StrictModel):
+    date: str
+    expected_m3_s: float | None = Field(default=None, ge=0)
+    p25_m3_s: float | None = Field(default=None, ge=0)
+    p75_m3_s: float | None = Field(default=None, ge=0)
+    flow_condition: Literal["normal", "medium", "high", "unavailable"] = "unavailable"
+    threshold_q75_m3_s: float | None = Field(default=None, ge=0)
+    threshold_q90_m3_s: float | None = Field(default=None, ge=0)
+
+
+class FloodForecastResponse(StrictModel):
+    district_id: str
+    district_name: str
+    requested_point: RepresentativePoint
+    forecast_grid_point: ForecastGridPoint
+    source: Literal["Open-Meteo Flood API / Copernicus GloFAS v4"]
+    source_url: str
+    retrieved_at: str
+    forecast_days: list[DailyRiverDischargeForecast]
+    classification_method: Literal["same_grid_monthly_historical_percentiles_v1"] = (
+        "same_grid_monthly_historical_percentiles_v1"
+    )
+    forecast_status: Literal["experimental"] = "experimental"
+    operational_use: Literal[False] = False
+    note: str
+
+
+class OfficialAlert(StrictModel):
+    identifier: str
+    headline: str
+    issued_at: str
+    effective_at: str
+    expires_at: str
+    source_url: str
+
+
+class OfficialAlertsResponse(StrictModel):
+    source: Literal["NDMA SACHET"] = "NDMA SACHET"
+    source_url: str
+    retrieved_at: str
+    district_id: str | None = None
+    alerts: list[OfficialAlert]
+    unverified_candidates: int = 0
+    note: str
+
+
+class CwcForecastDay(StrictModel):
+    date_label: str | None = None
+    forecast_level_m: float | None = None
+    official_condition: str | None = None
+
+
+class CwcForecastStation(StrictModel):
+    station_name: str
+    river: str | None = None
+    district_name: str
+    forecast_issued_at: str | None = None
+    last_observation_at: str | None = None
+    observation_status: Literal["fresh", "stale", "unknown"]
+    current_level_m: float | None = None
+    warning_level_m: float | None = None
+    danger_level_m: float | None = None
+    highest_flood_level_m: float | None = None
+    current_official_condition: str | None = None
+    days: list[CwcForecastDay]
+
+
+class CwcDistrictForecastResponse(StrictModel):
+    district_id: str
+    district_name: str
+    coverage: Literal["available", "not_covered"]
+    retrieved_at: str
+    source: Literal["Central Water Commission Advisory Flood Forecast"]
+    source_url: str
+    stations: list[CwcForecastStation]
+    note: str
+
+
 class SeverityPredictionRequest(StrictModel):
     # Raw feature values matching the INDOFLOODS training columns.
     features: dict[str, object]

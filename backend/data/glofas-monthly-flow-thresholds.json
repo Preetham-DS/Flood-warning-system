@@ -1,0 +1,2307 @@
+{
+  "schema_version": 1,
+  "source": "Open-Meteo Flood API / Copernicus GloFAS v4 seamless",
+  "source_url": "https://open-meteo.com/en/docs/flood-api",
+  "generated_at": "2026-12-07T07:03:00+00:00",
+  "historical_period": {
+    "start": "1984-01-01",
+    "end": "2022-07-31"
+  },
+  "threshold_method": "Per district representative-point grid cell and calendar month: Normal < q75; Medium >= q75 and < q90; High >= q90. At least 200 valid historical daily values are required.",
+  "districts": {
+    "bagalkote": {
+      "district_name": "Bagalkote",
+      "source_feature_name": "Bagalkote",
+      "requested_point": {
+        "latitude": 16.13067075,
+        "longitude": 75.75593656798279
+      },
+      "grid_point": {
+        "latitude": 16.125,
+        "longitude": 75.77501
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.02
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.03
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.06
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.05,
+          "q90_m3_s": 0.271
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.05,
+          "q90_m3_s": 0.222
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.05
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        }
+      }
+    },
+    "ballari": {
+      "district_name": "Ballari",
+      "source_feature_name": "Ballari",
+      "requested_point": {
+        "latitude": 15.1765086,
+        "longitude": 76.7873348967455
+      },
+      "grid_point": {
+        "latitude": 15.175003,
+        "longitude": 76.775024
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.06
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.06
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.06
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.37,
+          "q90_m3_s": 0.37
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.06
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.12
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.12
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.26
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.226
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.05
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.02
+        }
+      }
+    },
+    "belagavi": {
+      "district_name": "Belagavi",
+      "source_feature_name": "Belagavi",
+      "requested_point": {
+        "latitude": 15.74197,
+        "longitude": 74.7325630397175
+      },
+      "grid_point": {
+        "latitude": 15.725006,
+        "longitude": 74.725006
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 2.91,
+          "q90_m3_s": 3.5
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 2.75,
+          "q90_m3_s": 3.69
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 2.4,
+          "q90_m3_s": 3.06
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.97,
+          "q90_m3_s": 2.4
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 6.0225,
+          "q90_m3_s": 8.99
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 16.11,
+          "q90_m3_s": 47.87
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 141.0675,
+          "q90_m3_s": 264.155
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 101.21,
+          "q90_m3_s": 203.932
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 46.915,
+          "q90_m3_s": 92.605
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 26.54,
+          "q90_m3_s": 50.452
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 5.34,
+          "q90_m3_s": 7.34
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 4.195,
+          "q90_m3_s": 4.842
+        }
+      }
+    },
+    "bengaluru-rural": {
+      "district_name": "Bengaluru Rural",
+      "source_feature_name": "Bengaluru North",
+      "requested_point": {
+        "latitude": 13.23769815,
+        "longitude": 77.52008049539083
+      },
+      "grid_point": {
+        "latitude": 13.225006,
+        "longitude": 77.525024
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.17
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.16
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.16
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.25,
+          "q90_m3_s": 0.31
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.34,
+          "q90_m3_s": 0.53
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.375,
+          "q90_m3_s": 0.53
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.44,
+          "q90_m3_s": 0.58
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.42,
+          "q90_m3_s": 0.61
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.48,
+          "q90_m3_s": 0.68
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.57,
+          "q90_m3_s": 1.026
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.34,
+          "q90_m3_s": 0.711
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.2,
+          "q90_m3_s": 0.3
+        }
+      }
+    },
+    "bengaluru-south": {
+      "district_name": "Bengaluru South",
+      "source_feature_name": "Bengaluru South",
+      "requested_point": {
+        "latitude": 12.69094535,
+        "longitude": 77.33979773323284
+      },
+      "grid_point": {
+        "latitude": 12.675003,
+        "longitude": 77.32501
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.03
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.02
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.02
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.03
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.05
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.11
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.181
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.01,
+          "q90_m3_s": 0.05
+        }
+      }
+    },
+    "bengaluru-urban": {
+      "district_name": "Bengaluru Urban",
+      "source_feature_name": "Bengaluru Urban",
+      "requested_point": {
+        "latitude": 12.875902100000001,
+        "longitude": 77.5864936412797
+      },
+      "grid_point": {
+        "latitude": 12.875,
+        "longitude": 77.57501
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.09
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.16
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.25
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.28,
+          "q90_m3_s": 1.19
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 1.3325,
+          "q90_m3_s": 2.86
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 1.12,
+          "q90_m3_s": 2.343
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 1.72,
+          "q90_m3_s": 2.77
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 1.75,
+          "q90_m3_s": 3.232
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 2.11,
+          "q90_m3_s": 3.891
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 2.565,
+          "q90_m3_s": 4.512
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 1.2375,
+          "q90_m3_s": 2.851
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.2,
+          "q90_m3_s": 0.556
+        }
+      }
+    },
+    "bidar": {
+      "district_name": "Bidar",
+      "source_feature_name": "Bidar",
+      "requested_point": {
+        "latitude": 17.7541209,
+        "longitude": 77.14629178480749
+      },
+      "grid_point": {
+        "latitude": 17.775002,
+        "longitude": 77.125
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.16,
+          "q90_m3_s": 0.3
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.19,
+          "q90_m3_s": 0.19
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.19,
+          "q90_m3_s": 0.19
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.22,
+          "q90_m3_s": 0.22
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.22,
+          "q90_m3_s": 0.25
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.5,
+          "q90_m3_s": 0.85
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 2.4125,
+          "q90_m3_s": 7.54
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 6.15,
+          "q90_m3_s": 10.558
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 6.66,
+          "q90_m3_s": 10.51
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 3.765,
+          "q90_m3_s": 6.108
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.8575,
+          "q90_m3_s": 1.06
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.5,
+          "q90_m3_s": 0.67
+        }
+      }
+    },
+    "chamarajanagar": {
+      "district_name": "Chamarajanagar",
+      "source_feature_name": "Chamarajanagar",
+      "requested_point": {
+        "latitude": 11.9674345,
+        "longitude": 77.12505865891421
+      },
+      "grid_point": {
+        "latitude": 11.975006,
+        "longitude": 77.125
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.015,
+          "q90_m3_s": 0.08
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.02
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.091
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.26
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.2775,
+          "q90_m3_s": 1.483
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.44
+        }
+      }
+    },
+    "chikkaballapur": {
+      "district_name": "Chikkaballapur",
+      "source_feature_name": "Chikkaballapura",
+      "requested_point": {
+        "latitude": 13.6203772,
+        "longitude": 77.7820953772649
+      },
+      "grid_point": {
+        "latitude": 13.625,
+        "longitude": 77.775024
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.14,
+          "q90_m3_s": 0.22
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.09
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.09
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.16
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.22,
+          "q90_m3_s": 0.675
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.31,
+          "q90_m3_s": 1.06
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.67,
+          "q90_m3_s": 1.46
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.7,
+          "q90_m3_s": 1.74
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 1.5475,
+          "q90_m3_s": 2.993
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 2.52,
+          "q90_m3_s": 4.736
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 1.4225,
+          "q90_m3_s": 4.224
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.26,
+          "q90_m3_s": 0.958
+        }
+      }
+    },
+    "chikkamagaluru": {
+      "district_name": "Chikkamagaluru",
+      "source_feature_name": "Chikkamagaluru",
+      "requested_point": {
+        "latitude": 13.5524916,
+        "longitude": 75.78915155729612
+      },
+      "grid_point": {
+        "latitude": 13.575005,
+        "longitude": 75.77501
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.19
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.09
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.44,
+          "q90_m3_s": 1.645
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.58,
+          "q90_m3_s": 2.222
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.615,
+          "q90_m3_s": 1.613
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.645,
+          "q90_m3_s": 2.18
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.651
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.08
+        }
+      }
+    },
+    "chitradurga": {
+      "district_name": "Chitradurga",
+      "source_feature_name": "Chitradurga",
+      "requested_point": {
+        "latitude": 14.2102772,
+        "longitude": 76.5316974618864
+      },
+      "grid_point": {
+        "latitude": 14.225006,
+        "longitude": 76.525024
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.23,
+          "q90_m3_s": 0.33
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.19,
+          "q90_m3_s": 0.19
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.19,
+          "q90_m3_s": 0.22
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.25,
+          "q90_m3_s": 0.37
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.66,
+          "q90_m3_s": 1.015
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.94,
+          "q90_m3_s": 1.34
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 1.1175,
+          "q90_m3_s": 1.73
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.9,
+          "q90_m3_s": 1.758
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 1.01,
+          "q90_m3_s": 1.951
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 1.29,
+          "q90_m3_s": 3.03
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.66,
+          "q90_m3_s": 1.262
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.365,
+          "q90_m3_s": 0.41
+        }
+      }
+    },
+    "dakshina-kannada": {
+      "district_name": "Dakshina Kannada",
+      "source_feature_name": "Dakshina Kannada",
+      "requested_point": {
+        "latitude": 12.860924950000001,
+        "longitude": 75.22201800999298
+      },
+      "grid_point": {
+        "latitude": 12.875,
+        "longitude": 75.225006
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.63,
+          "q90_m3_s": 0.7
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.63,
+          "q90_m3_s": 0.66
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.72,
+          "q90_m3_s": 0.75
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.78,
+          "q90_m3_s": 0.814
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.87,
+          "q90_m3_s": 1.175
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 9.89,
+          "q90_m3_s": 13.269
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 17.66,
+          "q90_m3_s": 20.68
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 14.85,
+          "q90_m3_s": 19.0
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 9.65,
+          "q90_m3_s": 13.45
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 5.87,
+          "q90_m3_s": 7.51
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 3.2675,
+          "q90_m3_s": 4.461
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 1.05,
+          "q90_m3_s": 1.42
+        }
+      }
+    },
+    "davanagere": {
+      "district_name": "Davanagere",
+      "source_feature_name": "Davanagere",
+      "requested_point": {
+        "latitude": 14.46310845,
+        "longitude": 76.06477164229416
+      },
+      "grid_point": {
+        "latitude": 14.475006,
+        "longitude": 76.07501
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.03
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.19
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.16
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.17,
+          "q90_m3_s": 0.25
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.275,
+          "q90_m3_s": 0.86
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.305,
+          "q90_m3_s": 2.022
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.42,
+          "q90_m3_s": 2.18
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.785,
+          "q90_m3_s": 4.038
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.14,
+          "q90_m3_s": 0.442
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.05
+        }
+      }
+    },
+    "dharwad": {
+      "district_name": "Dharwad",
+      "source_feature_name": "Dharwad",
+      "requested_point": {
+        "latitude": 15.42379995,
+        "longitude": 75.11409830932965
+      },
+      "grid_point": {
+        "latitude": 15.425003,
+        "longitude": 75.125015
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.06
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.19
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.6375,
+          "q90_m3_s": 3.205
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.78,
+          "q90_m3_s": 2.77
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.9375,
+          "q90_m3_s": 2.772
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.53,
+          "q90_m3_s": 1.7
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.16,
+          "q90_m3_s": 0.241
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.12
+        }
+      }
+    },
+    "gadag": {
+      "district_name": "Gadag",
+      "source_feature_name": "Gadag",
+      "requested_point": {
+        "latitude": 15.75826835,
+        "longitude": 75.67783918237791
+      },
+      "grid_point": {
+        "latitude": 15.775002,
+        "longitude": 75.675
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.03
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.29
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.04,
+          "q90_m3_s": 0.306
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.1275,
+          "q90_m3_s": 0.63
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.05,
+          "q90_m3_s": 0.276
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.01,
+          "q90_m3_s": 0.05
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.01
+        }
+      }
+    },
+    "hassan": {
+      "district_name": "Hassan",
+      "source_feature_name": "Hassan",
+      "requested_point": {
+        "latitude": 12.9142155,
+        "longitude": 76.07855156973287
+      },
+      "grid_point": {
+        "latitude": 12.925003,
+        "longitude": 76.07501
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.05
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.03
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.12
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.05,
+          "q90_m3_s": 0.09
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.47,
+          "q90_m3_s": 1.05
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.47,
+          "q90_m3_s": 0.946
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.37,
+          "q90_m3_s": 0.661
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.3,
+          "q90_m3_s": 0.716
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.13,
+          "q90_m3_s": 0.481
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.09
+        }
+      }
+    },
+    "haveri": {
+      "district_name": "Haveri",
+      "source_feature_name": "Haveri",
+      "requested_point": {
+        "latitude": 14.6723171,
+        "longitude": 75.4158126654629
+      },
+      "grid_point": {
+        "latitude": 14.675003,
+        "longitude": 75.425
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.05,
+          "q90_m3_s": 0.05
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.05
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.06
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.16
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.19,
+          "q90_m3_s": 0.331
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.33,
+          "q90_m3_s": 0.81
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.33,
+          "q90_m3_s": 0.946
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.26,
+          "q90_m3_s": 0.62
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.23,
+          "q90_m3_s": 0.49
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.07,
+          "q90_m3_s": 0.14
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.05
+        }
+      }
+    },
+    "kalaburagi": {
+      "district_name": "Kalaburagi",
+      "source_feature_name": "Kalaburagi",
+      "requested_point": {
+        "latitude": 17.2679716,
+        "longitude": 76.76974748271446
+      },
+      "grid_point": {
+        "latitude": 17.275002,
+        "longitude": 76.775024
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.25,
+          "q90_m3_s": 0.26
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.31,
+          "q90_m3_s": 0.31
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.31,
+          "q90_m3_s": 0.34
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.34,
+          "q90_m3_s": 0.41
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.41,
+          "q90_m3_s": 0.63
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 1.65,
+          "q90_m3_s": 2.851
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 2.9475,
+          "q90_m3_s": 6.38
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 2.87,
+          "q90_m3_s": 5.718
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 3.4675,
+          "q90_m3_s": 5.625
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 1.615,
+          "q90_m3_s": 3.536
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.43,
+          "q90_m3_s": 0.671
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.28,
+          "q90_m3_s": 0.36
+        }
+      }
+    },
+    "kodagu": {
+      "district_name": "Kodagu",
+      "source_feature_name": "Coorg",
+      "requested_point": {
+        "latitude": 12.4510984,
+        "longitude": 75.66846722931996
+      },
+      "grid_point": {
+        "latitude": 12.475006,
+        "longitude": 75.675
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.66,
+          "q90_m3_s": 0.75
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.56,
+          "q90_m3_s": 0.66
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.56,
+          "q90_m3_s": 0.66
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.85,
+          "q90_m3_s": 1.003
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 1.28,
+          "q90_m3_s": 2.405
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 10.385,
+          "q90_m3_s": 16.784
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 20.3175,
+          "q90_m3_s": 26.04
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 16.52,
+          "q90_m3_s": 21.91
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 11.56,
+          "q90_m3_s": 15.341
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 7.5,
+          "q90_m3_s": 9.47
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 4.12,
+          "q90_m3_s": 6.731
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 1.3,
+          "q90_m3_s": 2.06
+        }
+      }
+    },
+    "kolar": {
+      "district_name": "Kolar",
+      "source_feature_name": "Kolar",
+      "requested_point": {
+        "latitude": 13.2561807,
+        "longitude": 78.25746517052386
+      },
+      "grid_point": {
+        "latitude": 13.275002,
+        "longitude": 78.275024
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.03
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.03
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.26
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.45
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.48,
+          "q90_m3_s": 1.671
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.99,
+          "q90_m3_s": 3.816
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.5675,
+          "q90_m3_s": 4.922
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.366
+        }
+      }
+    },
+    "koppal": {
+      "district_name": "Koppal",
+      "source_feature_name": "Koppal",
+      "requested_point": {
+        "latitude": 15.5044581,
+        "longitude": 76.30916632046863
+      },
+      "grid_point": {
+        "latitude": 15.525002,
+        "longitude": 76.32501
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.06
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.05,
+          "q90_m3_s": 0.06
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.11
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.23
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.753
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.1,
+          "q90_m3_s": 0.57
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.07
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.02
+        }
+      }
+    },
+    "mandya": {
+      "district_name": "Mandya",
+      "source_feature_name": "Mandya",
+      "requested_point": {
+        "latitude": 12.451919,
+        "longitude": 76.89371132541882
+      },
+      "grid_point": {
+        "latitude": 12.475006,
+        "longitude": 76.875
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.02
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.16
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.09
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.09
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.14
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.17
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.1,
+          "q90_m3_s": 0.171
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.11,
+          "q90_m3_s": 0.276
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.3
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.05
+        }
+      }
+    },
+    "mysuru": {
+      "district_name": "Mysuru",
+      "source_feature_name": "Mysuru District",
+      "requested_point": {
+        "latitude": 12.2075602,
+        "longitude": 76.6101274609145
+      },
+      "grid_point": {
+        "latitude": 12.225006,
+        "longitude": 76.625
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.4475,
+          "q90_m3_s": 0.74
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.37,
+          "q90_m3_s": 0.66
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.34,
+          "q90_m3_s": 0.69
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 1.65,
+          "q90_m3_s": 2.87
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 2.28,
+          "q90_m3_s": 4.075
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 3.13,
+          "q90_m3_s": 5.325
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 5.3,
+          "q90_m3_s": 9.41
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 5.665,
+          "q90_m3_s": 10.098
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 5.0775,
+          "q90_m3_s": 7.754
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 4.97,
+          "q90_m3_s": 9.442
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 3.7375,
+          "q90_m3_s": 7.754
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.995,
+          "q90_m3_s": 1.81
+        }
+      }
+    },
+    "raichur": {
+      "district_name": "Raichur",
+      "source_feature_name": "Raichur",
+      "requested_point": {
+        "latitude": 16.1146015,
+        "longitude": 76.87466531180148
+      },
+      "grid_point": {
+        "latitude": 16.125,
+        "longitude": 76.875
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.12
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.12
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.12
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.78,
+          "q90_m3_s": 0.78
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.09
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.075,
+          "q90_m3_s": 0.16
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.45
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.11,
+          "q90_m3_s": 1.466
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.996
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.05
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.02
+        }
+      }
+    },
+    "shivamogga": {
+      "district_name": "Shivamogga",
+      "source_feature_name": "Shimoga",
+      "requested_point": {
+        "latitude": 14.0000596,
+        "longitude": 75.2491980457796
+      },
+      "grid_point": {
+        "latitude": 14.025002,
+        "longitude": 75.225006
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.25,
+          "q90_m3_s": 0.28
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.22,
+          "q90_m3_s": 0.26
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.25,
+          "q90_m3_s": 0.31
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.22,
+          "q90_m3_s": 0.25
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.19,
+          "q90_m3_s": 0.22
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.36,
+          "q90_m3_s": 0.66
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 2.79,
+          "q90_m3_s": 4.085
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 3.205,
+          "q90_m3_s": 4.678
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 2.1175,
+          "q90_m3_s": 2.931
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 1.17,
+          "q90_m3_s": 1.786
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.41,
+          "q90_m3_s": 0.951
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.26,
+          "q90_m3_s": 0.31
+        }
+      }
+    },
+    "tumakuru": {
+      "district_name": "Tumakuru",
+      "source_feature_name": "Tumakuru",
+      "requested_point": {
+        "latitude": 13.561998500000001,
+        "longitude": 76.87049647887659
+      },
+      "grid_point": {
+        "latitude": 13.575005,
+        "longitude": 76.875
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.06
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.09
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.14
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.26,
+          "q90_m3_s": 0.41
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.762
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.37
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.02
+        }
+      }
+    },
+    "udupi": {
+      "district_name": "Udupi",
+      "source_feature_name": "Udupi",
+      "requested_point": {
+        "latitude": 13.450894550000001,
+        "longitude": 74.92377969812384
+      },
+      "grid_point": {
+        "latitude": 13.475006,
+        "longitude": 74.925
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 3.72,
+          "q90_m3_s": 4.41
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 2.85,
+          "q90_m3_s": 2.94
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 2.75,
+          "q90_m3_s": 2.85
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 2.72,
+          "q90_m3_s": 3.0
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 3.32,
+          "q90_m3_s": 4.85
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 52.3625,
+          "q90_m3_s": 77.107
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 104.38,
+          "q90_m3_s": 124.455
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 85.8,
+          "q90_m3_s": 113.926
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 56.2475,
+          "q90_m3_s": 75.964
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 32.81,
+          "q90_m3_s": 42.05
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 18.45,
+          "q90_m3_s": 25.126
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 6.66,
+          "q90_m3_s": 9.26
+        }
+      }
+    },
+    "uttara-kannada": {
+      "district_name": "Uttara Kannada",
+      "source_feature_name": "Uttara Kannada",
+      "requested_point": {
+        "latitude": 14.906363899999999,
+        "longitude": 74.58092635040168
+      },
+      "grid_point": {
+        "latitude": 14.925003,
+        "longitude": 74.57501
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.11,
+          "q90_m3_s": 0.14
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.08
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.06
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.03
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.03
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 1.28,
+          "q90_m3_s": 4.241
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 12.3625,
+          "q90_m3_s": 19.865
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 9.0,
+          "q90_m3_s": 15.6
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 3.845,
+          "q90_m3_s": 7.222
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 1.965,
+          "q90_m3_s": 3.586
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.26,
+          "q90_m3_s": 0.611
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.19,
+          "q90_m3_s": 0.22
+        }
+      }
+    },
+    "vijayanagara": {
+      "district_name": "Vijayanagara",
+      "source_feature_name": "Vijayanagara",
+      "requested_point": {
+        "latitude": 14.8304862,
+        "longitude": 76.2025571309608
+      },
+      "grid_point": {
+        "latitude": 14.825005,
+        "longitude": 76.225006
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.0
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.02
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.02
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.09
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.06
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.06,
+          "q90_m3_s": 0.11
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.08,
+          "q90_m3_s": 0.7
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.14,
+          "q90_m3_s": 1.12
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.355,
+          "q90_m3_s": 2.716
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.05,
+          "q90_m3_s": 0.211
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.02
+        }
+      }
+    },
+    "vijayapura": {
+      "district_name": "Vijayapura",
+      "source_feature_name": "Vijayapura",
+      "requested_point": {
+        "latitude": 16.9150999,
+        "longitude": 75.8991135915724
+      },
+      "grid_point": {
+        "latitude": 16.925003,
+        "longitude": 75.875015
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.02
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.03
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.09,
+          "q90_m3_s": 0.12
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 0.11,
+          "q90_m3_s": 0.22
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 0.11,
+          "q90_m3_s": 0.34
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 0.17,
+          "q90_m3_s": 0.571
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 0.19,
+          "q90_m3_s": 1.45
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.04,
+          "q90_m3_s": 0.08
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.03
+        }
+      }
+    },
+    "yadgiri": {
+      "district_name": "Yadgiri",
+      "source_feature_name": "Yadgir",
+      "requested_point": {
+        "latitude": 16.626953399999998,
+        "longitude": 76.93323539489117
+      },
+      "grid_point": {
+        "latitude": 16.625,
+        "longitude": 76.92502
+      },
+      "months": {
+        "01": {
+          "sample_count": 806,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.02
+        },
+        "02": {
+          "sample_count": 734,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.03
+        },
+        "03": {
+          "sample_count": 806,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.03
+        },
+        "04": {
+          "sample_count": 780,
+          "q75_m3_s": 0.0,
+          "q90_m3_s": 0.03
+        },
+        "05": {
+          "sample_count": 806,
+          "q75_m3_s": 0.03,
+          "q90_m3_s": 0.19
+        },
+        "06": {
+          "sample_count": 780,
+          "q75_m3_s": 0.95,
+          "q90_m3_s": 2.624
+        },
+        "07": {
+          "sample_count": 806,
+          "q75_m3_s": 2.73,
+          "q90_m3_s": 5.935
+        },
+        "08": {
+          "sample_count": 775,
+          "q75_m3_s": 2.68,
+          "q90_m3_s": 6.222
+        },
+        "09": {
+          "sample_count": 750,
+          "q75_m3_s": 2.9675,
+          "q90_m3_s": 6.217
+        },
+        "10": {
+          "sample_count": 775,
+          "q75_m3_s": 1.42,
+          "q90_m3_s": 3.456
+        },
+        "11": {
+          "sample_count": 750,
+          "q75_m3_s": 0.12,
+          "q90_m3_s": 0.544
+        },
+        "12": {
+          "sample_count": 775,
+          "q75_m3_s": 0.02,
+          "q90_m3_s": 0.05
+        }
+      }
+    }
+  }
+}
