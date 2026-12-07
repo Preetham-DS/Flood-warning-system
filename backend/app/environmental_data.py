@@ -271,6 +271,16 @@ def _get_point(district_id: str) -> tuple[RepresentativePoint, dict[str, Any]]:
     )
 
 
+def get_district_representative_point(
+    district_id: str,
+) -> tuple[str, RepresentativePoint]:
+    district_name = DISTRICT_NAMES.get(district_id)
+    if district_name is None:
+        raise UnknownDistrict
+    point, _ = _get_point(district_id)
+    return district_name, point
+
+
 def _unavailable_reading(
     *, source: str, source_url: str, retrieved_at: str, note: str, status: str = "unavailable"
 ) -> EnvironmentalReading:

@@ -1,10 +1,9 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Brain } from "lucide-react";
-import { z } from "zod";
+import { ExternalLink, MapPin, RefreshCw } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
@@ -14,26 +13,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { karnatakaDistricts } from "@/data/karnataka-districts";
 import {
-  getKarnatakaDistrict,
-  karnatakaDistricts,
-} from "@/data/karnataka-districts";
+  fetchDistrictRiverFlowForecast,
+  type DailyRiverDischargeForecast,
+  type DistrictRiverFlowForecast,
+  type RiverFlowCondition,
+} from "@/lib/flood-api";
 import { useApp } from "@/lib/app-state";
-import {
-  predictFloodSeverity,
-  type SeverityPredictionResponse,
-} from "@/lib/severity-api";
-
-const searchSchema = z.object({ district: z.string().optional() });
 
 export const Route = createFileRoute("/predictions")({
-  validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Flood Severity Model — Karnataka Flood Watch" },
+      { title: "River Flow Outlook — Karnataka Flood Watch" },
       {
         name: "description",
-        content: "Experimental flood severity model testing.",
+        content: "Experimental seven-day GloFAS river-flow categories for a selected Karnataka district.",
       },
     ],
   }),
@@ -41,105 +36,61 @@ export const Route = createFileRoute("/predictions")({
 });
 
 function PredictionsPage() {
-  const { t, lang, districtId } = useApp();
-  const search = Route.useSearch();
-  const [activeId, setActiveId] = useState(search.district || districtId);
- {/* const [featuresJson, setFeaturesJson] = useState("");*/}
-  const [threshold, setThreshold] = useState("0.35");
-  const [result, setResult] =
-    useState<SeverityPredictionResponse | null>(null);
-  const [error, setError] = useState("");
+  const { t, lang, selectedDistrict, setLocation } = useApp();
+  const districtId = selectedDistrict?.id;
+  const [forecast, setForecast] = useState<DistrictRiverFlowForecast | null>(null);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
-  const district = getKarnatakaDistrict(activeId);
-
-
-  async function handlePredict() {
-    if (!activeId) {
-      setError("Please select a district first.");
+  useEffect(() => {
+    if (!districtId) {
+      setForecast(null);
+      setFailed(false);
+      setLoading(false);
       return;
     }
 
-    setError("");
-    setResult(null);
+    const controller = new AbortController();
+    setForecast(null);
+    setFailed(false);
     setLoading(true);
+    fetchDistrictRiverFlowForecast(districtId, controller.signal)
+      .then(setForecast)
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [districtId, retryKey]);
 
-    try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/severity-predictions/auto/${encodeURIComponent(activeId)}`
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail ?? "Unable to generate a prediction for this district."
-        );
-      }
-
-      // Support either a direct prediction response or a nested one.
-      const prediction = data.prediction ?? data;
-
-      if (
-        typeof prediction.predicted_severity !== "string" ||
-        typeof prediction.flood_probability !== "number" ||
-        typeof prediction.severe_flood_probability !== "number"
-      ) {
-        throw new Error(
-          "The backend response does not contain the expected prediction fields."
-        );
-      }
-
-      setResult({
-        ...prediction,
-        threshold: prediction.threshold ?? 0.35,
-        model_status: prediction.model_status ?? "experimental",
-        scope:
-          prediction.scope ??
-          "Experimental severity classification among recorded flood events.",
-        operational_use: prediction.operational_use ?? false,
-      } as SeverityPredictionResponse);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to get a prediction from the backend."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
+  const summary = forecast ? summarizeFlow(forecast.forecast_days) : null;
 
   return (
     <AppShell>
       <div className="space-y-6">
-        <header className="flex flex-wrap items-start justify-between gap-3">
+        <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-semibold sm:text-3xl">
-              <Brain className="size-6 text-primary" aria-hidden="true" />
-              {t("pred.title")}
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Experimental Random Forest severity testing
+            <h1 className="text-2xl font-semibold sm:text-3xl">{t("pred.flow.title")}</h1>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+              {t("pred.flow.scope")}
             </p>
           </div>
-
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="pred-district"
-              className="text-xs uppercase tracking-wide text-muted-foreground"
+          <div className="w-full space-y-1.5 sm:w-56">
+            <Label htmlFor="pred-district">{t("common.district")}</Label>
+            <Select
+              value={districtId ?? ""}
+              onValueChange={(nextDistrictId) => setLocation({ districtId: nextDistrictId })}
             >
-              {t("common.district")}
-            </Label>
-            <Select value={district?.id ?? ""} onValueChange={setActiveId}>
-              <SelectTrigger id="pred-district" className="min-h-11 w-[13rem]">
+              <SelectTrigger id="pred-district" className="min-h-11">
                 <SelectValue placeholder={t("pred.chooseDistrict")} />
               </SelectTrigger>
               <SelectContent>
-                {karnatakaDistricts.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {lang === "kn" ? d.nameKn ?? d.name : d.name}
+                {karnatakaDistricts.map((district) => (
+                  <SelectItem key={district.id} value={district.id}>
+                    {lang === "kn" ? district.nameKn ?? district.name : district.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -147,105 +98,148 @@ function PredictionsPage() {
           </div>
         </header>
 
-        <Card>
-          <CardContent className="space-y-4 pt-6">
-            <div className="rounded-md border border-amber-500/40 p-4">
-              <h2 className="font-semibold">Experimental model only</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                This model classifies severity among recorded flood events.
-                It does not predict whether a flood will occur in a district
-                and is not approved for operational warnings.
-              </p>
-            </div>
-
-
-            <div className="space-y-2 rounded-lg border border-slate-700 p-4">
-              <Label>Prediction location</Label>
-              <p className="text-sm text-muted-foreground">
-                The prediction will use the selected district and the backend's
-                available historical catchment features.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Live rainfall and river readings are displayed separately.
-                They are not currently used as inputs to this model.
-              </p>
-            </div>
-
-
-            <div className="space-y-2">
-              <Label htmlFor="threshold">Severe-flood probability threshold</Label>
-              <input
-                id="threshold"
-                type="number"
-                min="0.01"
-                max="0.99"
-                step="0.01"
-                className="min-h-10 w-full rounded-md border bg-background px-3"
-                value={threshold}
-                onChange={(event) => setThreshold(event.target.value)}
-              />
-              <p className="text-sm text-muted-foreground">
-                Default: 0.35. Lower thresholds can classify more records as
-                Severe Flood; this is not a calibrated warning threshold.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handlePredict}
-              disabled={loading || !activeId}
-              className="min-h-11 rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? "Running model..." : "Run experimental prediction"}
-            </button>
-
-            {error && (
-              <div role="alert" className="rounded-md border border-destructive p-3 text-sm text-destructive">
-                {error}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {result && (
+        {!districtId ? (
           <Card>
-            <CardContent className="space-y-4 pt-6">
-              <h2 className="text-xl font-semibold">Model output</h2>
-              <p className="text-lg font-semibold">
-                Predicted class: {result.predicted_severity}
-              </p>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-md border p-4">
-                  <p className="text-sm text-muted-foreground">
-                    Flood probability
-                  </p>
-                  <p className="text-2xl font-semibold">
-                    {(result.flood_probability * 100).toFixed(1)}%
-                  </p>
-                </div>
-                <div className="rounded-md border p-4">
-                  <p className="text-sm text-muted-foreground">
-                    Severe Flood probability
-                  </p>
-                  <p className="text-2xl font-semibold">
-                    {(result.severe_flood_probability * 100).toFixed(1)}%
-                  </p>
-                </div>
+            <CardContent className="flex items-start gap-3 pt-6">
+              <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+              <div>
+                <h2 className="font-semibold">{t("pred.chooseDistrict")}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{t("pred.chooseDistrictHelp")}</p>
               </div>
-
-              <p className="text-sm text-muted-foreground">
-                Threshold: {result.threshold} · Model status:{" "}
-                {result.model_status}
-              </p>
-              <p className="text-sm">{result.scope}</p>
-              <p className="text-sm font-medium">
-                Operational use: {result.operational_use ? "Yes" : "No"}
-              </p>
             </CardContent>
           </Card>
-        )}
+        ) : loading ? (
+          <Card>
+            <CardContent className="pt-6 text-sm text-muted-foreground" aria-live="polite">
+              {t("pred.flow.loading")}
+            </CardContent>
+          </Card>
+        ) : failed ? (
+          <Card>
+            <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
+              <p className="text-sm text-destructive" role="alert">{t("pred.flow.failed")}</p>
+              <Button type="button" variant="outline" onClick={() => setRetryKey((key) => key + 1)}>
+                <RefreshCw className="mr-2 size-4" aria-hidden="true" />
+                {t("pred.flow.retry")}
+              </Button>
+            </CardContent>
+          </Card>
+        ) : forecast ? (
+          <div className="space-y-4">
+            <Card>
+              <CardContent className="space-y-3 pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold">{t("pred.flow.summaryTitle")}</h2>
+                  {summary && (
+                    <span className={`rounded-full border px-3 py-1 text-sm font-semibold ${conditionStyle(summary.condition)}`}>
+                      {conditionLabel(t, summary.condition)}
+                    </span>
+                  )}
+                </div>
+                <p className="font-medium" role="status">
+                  {summary ? summaryMessage(t, summary) : t("pred.flow.noClassification")}
+                </p>
+                <p className="text-sm text-muted-foreground">{t("pred.flow.thresholdMethod")}</p>
+                <p className="text-sm text-muted-foreground">{t("pred.flow.limitations")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("pred.flow.riverNameUnavailable")}
+                </p>
+                <a
+                  href={forecast.source_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4"
+                >
+                  {t("pred.flow.source")}
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                </a>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="space-y-3 pt-6">
+                <h2 className="text-lg font-semibold">{t("pred.flow.daysTitle")}</h2>
+                <div className="divide-y">
+                  {forecast.forecast_days.map((day) => (
+                    <ForecastDay key={day.date} day={day} lang={lang} t={t} />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+            <p className="text-xs text-muted-foreground">{t("pred.flow.attribution")}</p>
+          </div>
+        ) : null}
       </div>
     </AppShell>
   );
+}
+
+function ForecastDay({
+  day,
+  lang,
+  t,
+}: {
+  day: DailyRiverDischargeForecast;
+  lang: "en" | "kn";
+  t: (key: string, vars?: Record<string, string | number>) => string;
+}) {
+  const label = new Date(`${day.date}T00:00:00Z`).toLocaleDateString(
+    lang === "kn" ? "kn-IN" : "en-IN",
+    { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" },
+  );
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+      <span className="min-w-24 text-sm font-medium">{label}</span>
+      <span className={`rounded-full border px-3 py-1 text-sm font-semibold ${conditionStyle(day.flow_condition)}`}>
+        {conditionLabel(t, day.flow_condition)}
+      </span>
+      <span className="text-sm text-muted-foreground">
+        {day.expected_m3_s === null ? t("pred.flow.valueUnavailable") : t("pred.flow.value", { value: day.expected_m3_s.toLocaleString(lang === "kn" ? "kn-IN" : "en-IN", { maximumFractionDigits: 1 }) })}
+      </span>
+    </div>
+  );
+}
+
+function summarizeFlow(days: DailyRiverDischargeForecast[]) {
+  const severity: Record<Exclude<RiverFlowCondition, "unavailable">, number> = {
+    normal: 0,
+    medium: 1,
+    high: 2,
+  };
+  const classified = days.filter(
+    (day): day is DailyRiverDischargeForecast & { flow_condition: Exclude<RiverFlowCondition, "unavailable"> } =>
+      day.flow_condition !== "unavailable",
+  );
+  const [first, ...remaining] = classified;
+  if (!first) return null;
+  return remaining.reduce<{ condition: Exclude<RiverFlowCondition, "unavailable">; date: string }>(
+    (highest, day) =>
+      severity[day.flow_condition] > severity[highest.condition]
+        ? { condition: day.flow_condition, date: day.date }
+        : highest,
+    { condition: first.flow_condition, date: first.date },
+  );
+}
+
+function summaryMessage(
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  summary: { condition: Exclude<RiverFlowCondition, "unavailable">; date: string },
+) {
+  if (summary.condition === "high") return t("pred.flow.summaryHigh", { date: summary.date });
+  if (summary.condition === "medium") return t("pred.flow.summaryMedium", { date: summary.date });
+  return t("pred.flow.summaryNormal");
+}
+
+function conditionLabel(
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  condition: RiverFlowCondition,
+) {
+  return t(`pred.flow.condition.${condition}`);
+}
+
+function conditionStyle(condition: RiverFlowCondition): string {
+  if (condition === "high") return "border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-300";
+  if (condition === "medium") return "border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-200";
+  if (condition === "normal") return "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
+  return "border-border bg-muted text-muted-foreground";
 }

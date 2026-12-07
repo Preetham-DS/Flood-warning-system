@@ -1,14 +1,56 @@
 # Flood Warning Backend
 
-The API provides local account authentication, persistent community reports, selected-district environmental data, hourly rainfall history, a server-owned synthetic prediction demo, and experimental severity-classification endpoints. SQLite stores local accounts, sessions, and community reports; predictions and environmental readings are not stored as durable records. No endpoint provides an operational flood warning.
+The API provides local account authentication, opt-in email notifications, persistent community reports, selected-district environmental data, hourly rainfall history, a server-owned synthetic prediction demo, and experimental severity-classification endpoints. SQLite stores local accounts, sessions, notification preferences/deduplication records, and community reports. The app relays official CWC forecasts and NDMA SACHET alerts with their source and limitations; experimental GloFAS flow updates are clearly labeled and are not operational flood warnings.
 
 - `/auth/*`: local account and session flows.
 - `GET /community/reports`: public feed of stored community reports.
 - `POST /community/reports`: create a report; requires an authenticated account and CSRF token.
 - `DELETE /community/reports/{report_id}`: withdraw your own report; requires authentication and CSRF validation.
 - `GET /environment/{district_id}` and `GET /rainfall-history/{district_id}`: provider estimates and historical rainfall summaries.
+- `GET /flood-forecast/cwc/{district_id}`: published CWC station forecast for a matching Karnataka district, or an explicit not-covered result.
+- `GET /alerts/official`: current public flood-related alerts relayed from NDMA SACHET.
+- `GET /notifications/preferences` and `PUT /notifications/preferences`: authenticated email opt-in settings for one district.
+- `POST /notifications/email-verification/request` and `/confirm`: verify the account email before enabling delivery.
+- `POST /notifications/test-email`: send a rate-limited test message only to the signed-in user's verified address.
+- `GET /flood-forecast/{district_id}`: experimental GloFAS discharge forecast with relative Normal/Medium/High river-flow categories; used by the Predictions page.
 - `POST /predictions`: synthetic fixture only; outputs are explicitly experimental and non-operational.
 - `/severity-predictions*`: experimental classification among already-recorded flood events, not prediction of flood occurrence.
+
+## Experimental GloFAS river-flow outlook
+
+`GET /flood-forecast/{district_id}` requests daily mean river discharge and the 25th-75th percentile range from Open-Meteo's Flood API, explicitly selecting its GloFAS v4 seamless model. The response is a seven-day forecast in cubic metres per second for the model grid cell nearest the district's representative point.
+
+This is a third-party hydrological model forecast, not a model trained by this project. The response labels each day's expected discharge relative to monthly historical q75/q90 thresholds for the same snapped GloFAS grid cell: Normal is below q75, Medium is q75 to below q90, and High is q90 or above. If q75 and q90 tie, Medium is omitted and High means above the tied value. The thresholds are derived from GloFAS v4 seamless daily history for 1984-01-01 through 2022-07-31 and stored as derived statistics in `backend/data/glofas-monthly-flow-thresholds.json`; regenerate them with `backend/training/build_glofas_flow_thresholds.py`. If a matching baseline or forecast value is unavailable, the category remains unavailable.
+
+These are relative river-flow categories, not flood probability, district inundation, official warning levels, or operational advice. The forecast point may select the wrong nearby river at approximately 5 km resolution, so the page shows the snapped grid coordinates and warns that the result is not district-wide. Follow official local advisories.
+
+Attribute the data to [Open-Meteo](https://open-meteo.com/en/docs/flood-api) and [Copernicus GloFAS](https://global-flood.emergency.copernicus.eu/). Open-Meteo provides API data under CC BY 4.0; preserve attribution when using or sharing the output. Verify current provider terms before any public or commercial use.
+
+## Historical high-flow replay
+
+`GET /research/high-flow/stations` lists six pilot gauges. Run a retrospective
+held-out example with:
+
+```text
+GET /research/high-flow/replay?station=Huvinhedigi&origin_date=2019-08-10
+```
+
+The first replay request fetches CWC daily discharge records and fits the
+research model; the fitted model and replay rows are cached in memory until the
+backend restarts. Source records are not saved by this endpoint. The response
+compares the predicted and observed **high-flow proxy** for the following three
+days. The response includes the latest source observation date for the selected
+gauge so the historical data coverage is visible. The score is uncalibrated,
+the target is not flood occurrence, and this historical replay is not a current
+forecast or warning. A gauge and a complete held-out date must be selected;
+there is no default selection.
+
+[`training/README.md`](training/README.md) documents the offline experiment,
+and [`training/RESULTS.md`](training/RESULTS.md) records its chronological
+holdout results and a sample replay. This replay is a research-only backend
+endpoint; it is not connected to or shown on the user-facing Predictions page.
+The user-facing page instead displays the external GloFAS discharge forecast
+documented above; the research replay is not part of that experience.
 
 ## Requirements and setup
 
@@ -33,6 +75,48 @@ uvicorn app.main:app --app-dir backend --reload
 ```
 
 The health endpoint remains available at `http://127.0.0.1:8000/health`.
+
+## Email notifications
+
+Users can opt in to district-specific official SACHET alerts and/or experimental
+Medium/High GloFAS river-flow updates from the Alerts page. Account email must be
+verified; Normal flow does not generate an email. Verification and delivery use
+SMTP configured on the API and notification-worker processes. Set these
+environment variables in both processes. For local development, copy
+`backend/.env.example` to `backend/.env` and fill it in; the backend loads that
+ignored file automatically. For Gmail, use an app password with spaces removed,
+and keep it only in your local `.env` file.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SMTP_HOST` | unset | SMTP server hostname |
+| `SMTP_PORT` | `587` | SMTP port; STARTTLS is used unless SSL is enabled |
+| `SMTP_USERNAME` | unset | SMTP login name |
+| `SMTP_PASSWORD` | unset | SMTP credential; use a provider app password where required |
+| `SMTP_FROM` | `SMTP_USERNAME` | Verified sender address |
+| `SMTP_USE_SSL` | `false` | Use implicit TLS instead of STARTTLS |
+| `NOTIFICATION_POLL_SECONDS` | `900` | Worker polling interval; minimum 300 seconds |
+
+Run exactly one notification worker from a second terminal, with the same SMTP
+environment variables as the API:
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m app.notification_worker
+```
+
+After verifying your account email on the Alerts page, use **Send test email to
+my account** to confirm SMTP delivery. It sends only to that verified address
+and is limited to one test every five minutes. The worker must also be running
+for subscribed SACHET and GloFAS messages to be polled and delivered.
+
+The worker sends a given official alert once per subscribed account. For flow
+updates it sends the highest Medium/High category in the seven-day outlook and
+only sends a later message when the category rises for the same forecast date.
+Failed sends are retried on a later poll. The worker must remain running; this
+local MVP does not provide guaranteed delivery, SMS, push notifications, or
+production-grade job monitoring. River-flow emails are experimental model
+updates, not warnings. Check official sources for emergency instructions.
 
 ## Local authentication MVP
 
@@ -62,8 +146,8 @@ for access rules and retention limitations.
 
 This local SQLite setup is an MVP, not production-ready. Before deployment,
 configure persistent storage, HTTPS, `AUTH_COOKIE_SECURE=true`, an appropriate
-SameSite policy, cookie domain, and exact CORS origins. Email verification and
-password reset are unavailable because no mail provider is configured.
+SameSite policy, cookie domain, exact CORS origins, and a monitored email
+provider. Password reset is unavailable.
 
 ## Community reports
 
@@ -276,3 +360,14 @@ A local request to the automatic severity endpoint produced scikit-learn warning
 `joblib` uses pickle-based loading, which can execute code. Load an artifact only after its provenance and checksum are trusted, and use the matching, documented training environment. Do not use `check_models.py` casually: it loads every `.joblib` file it finds.
 
 Do not interpret either model probability as a calibrated flood-occurrence probability. The target is severity conditional on a recorded flood event, and the output is not for emergency decisions. Reconcile the artifact, feature schema, training/evaluation procedure, and documentation before enabling this for users.
+## Official CWC district forecast coverage
+
+The GET /flood-forecast/cwc/{district_id} endpoint reads the Central Water Commission Advisory Flood Forecast portal's published station table and returns only forecast stations whose reported state/district match the selected Karnataka district (with explicit source-name aliases). It carries CWC's own seven-day station forecast values and condition labels, plus the station's published warning, danger, and highest-flood levels. It does not convert those values into app-created Low/Medium/High classes. Districts without a matching station return coverage: not_covered; this is not a low-risk result. The source table is cached in memory for three minutes and is not copied into the repository.
+
+Station forecasts are not district-wide guarantees. Source timestamps are preserved as published; observations older than one day are marked stale in the response. Follow the CWC portal and NDMA SACHET for official public warnings. See the CWC Advisory Flood Forecast (https://aff.india-water.gov.in/) and the CWC appraisal report (https://cwc.gov.in/sites/default/files/appraisal-report-2024-publicationcompressed.pdf) for the forecasting context.
+
+## Official public alert feed
+
+`GET /alerts/official` relays flood-related alert headlines from the NDMA SACHET public CAP alert feed. For candidate headlines, the backend checks the linked CAP record and returns only public, actual alerts whose effective/expiry window is current. It matches the CAP headline and area descriptions against Karnataka district names and documented source-name aliases; without `district_id`, it returns matches for Karnataka or any catalog district. Text matching can miss alerts whose CAP area is expressed only by codes or in another language, so this is not a complete local alert service. The result links each alert to its SACHET CAP record and includes issue/expiry times and feed retrieval time. If a candidate CAP record cannot be checked, the response reports a partial result. The backend caches the source response for three minutes.
+
+The Alerts page also uses the GloFAS forecast endpoint to show a separate selected-district Normal/Medium/High river-flow advisory. That advisory is experimental and does not send notifications. This SACHET endpoint does not infer flood risk from rainfall or river discharge, assign its own severity, send notifications, or establish that an area is safe when no matching headline appears. Users should check [NDMA SACHET](https://sachet.ndma.gov.in/) and local authorities for current warnings.
